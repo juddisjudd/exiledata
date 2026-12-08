@@ -231,7 +231,9 @@ same by hand, and removes nothing until you add `--yes`.
 A patch that still cannot be published goes into `downloads/status.json`, and the Downloads page
 shows it as a notice. The next run tries again. Usually it succeeds once dat-schema catches up.
 
-`.github/workflows/update.yml` runs `update` against R2 every six hours.
+`.github/workflows/update.yml` runs `update` against R2 every hour. `.github/workflows/current.yml`
+checks the patch servers every five minutes and starts `update.yml` as soon as a game's patch
+changes.
 
 ## Contributing
 

@@ -49,11 +49,13 @@ come from `src/file-descriptions.ts`; add a line there when the extractor gains 
 ## Patches
 
 ```
-exiledata patch [poe1] [poe2]
+exiledata patch [poe1] [poe2] [--publish]
 exiledata update [poe1] [poe2] [--check] [--force] [--dry-run] [--work-dir work]
 ```
 
 `patch` prints each game's current patch, as GGG's patch servers report it to the game client.
+`--publish` writes it to `downloads/current.json` instead. Under GitHub Actions it also writes
+`changed=<games>` to `GITHUB_OUTPUT`: the games whose patch differs from the last check.
 
 `update` compares that patch with the latest one in `downloads/index.json`. For each game that
 is behind, it runs ggpk-explorer against the patch CDN, then ingests and publishes the result:

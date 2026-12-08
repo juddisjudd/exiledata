@@ -59,7 +59,7 @@ const SCRIPT = `
       const newest = s.published ? " The newest files here are for " + s.published + "." : "";
       return el("p", { class: "dl-notice" + (s.state === "waiting" ? "" : " error"), role: "status" },
         el("strong", { text: name + " " + s.patch + " is not published yet." }),
-        why + newest + " Checked every six hours since " + date(s.since) + ".");
+        why + newest + " Checked every hour since " + date(s.since) + ".");
     });
   }
 

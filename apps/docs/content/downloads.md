@@ -28,11 +28,11 @@ To follow the newest patch, write `latest` instead of the patch. `latest` redire
 
 The files allow cross-origin requests, so a browser tool can fetch them directly.
 
-`current.json` is the patch each game's own patch server reports right now, checked every few minutes. It says what is live, which ExileData may not have published yet. `index.json`'s `latest` is the newest patch ExileData has exported and published, which can lag `current.json` by up to six hours.
+`current.json` is the patch each game's own patch server reports right now, checked every few minutes. It says what is live, which ExileData may not have published yet. `index.json`'s `latest` is the newest patch ExileData has exported and published, which lags `current.json` while a new patch exports, usually for under 30 minutes.
 
 ## When a new patch is late
 
-New patches are published within six hours. Some patches change how the game lays out its data tables, and the export then waits for the community schema, [dat-schema](https://github.com/poe-tool-dev/dat-schema), to catch up. A notice at the top of this page says which patch is waiting and why, and `status.json` holds the same notice for tools: the game, the patch, the newest published patch, and the tables that changed. Until then, `latest` keeps pointing at the newest published patch.
+New patches are usually published within 30 minutes of reaching the patch server, and a patch that fails is tried again every hour. Some patches change how the game lays out its data tables, and the export then waits for the community schema, [dat-schema](https://github.com/poe-tool-dev/dat-schema), to catch up. A notice at the top of this page says which patch is waiting and why, and `status.json` holds the same notice for tools: the game, the patch, the newest published patch, and the tables that changed. Until then, `latest` keeps pointing at the newest published patch.
 
 ## What each patch contains
 

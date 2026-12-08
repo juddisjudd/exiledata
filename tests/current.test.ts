@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { CURRENT_KEY, publishCurrentPatch } from "../packages/cli/src/current.js";
@@ -52,6 +52,50 @@ describe("publishCurrentPatch", () => {
     });
 
     expect(current.games).toEqual({ poe1: "3.29.4.1", poe2: "3.29.3.3" });
+  });
+
+  it("reports the games whose patch changed since the last check, for GitHub Actions", async () => {
+    const output = path.join(root, "github-output");
+    const patches: Record<string, string> = { poe1: "3.29.3.3", poe2: "0.5.5.4" };
+    const check = () =>
+      publishCurrentPatch({
+        store,
+        env: { GITHUB_OUTPUT: output },
+        log: () => {},
+        currentPatch: async (game) => patches[game]!,
+        now: () => new Date("2026-10-23T12:00:00.000Z")
+      });
+
+    await check();
+    await check();
+    patches.poe2 = "1.0.0.1";
+    await check();
+
+    expect(await readFile(output, "utf8")).toBe(
+      "changed=poe1 poe2\n" + "changed=\n" + "changed=poe2\n"
+    );
+  });
+
+  it("does not report a game whose patch server does not answer as changed", async () => {
+    await publishCurrentPatch({
+      store,
+      env: {},
+      currentPatch: async () => "0.5.5.4",
+      log: () => {}
+    });
+    const output = path.join(root, "github-output");
+
+    await publishCurrentPatch({
+      store,
+      games: ["poe2"],
+      env: { GITHUB_OUTPUT: output },
+      log: () => {},
+      currentPatch: async () => {
+        throw new Error("patch.pathofexile2.com did not answer");
+      }
+    });
+
+    expect(await readFile(output, "utf8")).toBe("changed=\n");
   });
 
   it("only checks the requested games", async () => {
