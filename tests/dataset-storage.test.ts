@@ -86,8 +86,8 @@ describe("compareGameVersions", () => {
   });
 
   it("puts PoE 2's old 4.x patches before the 0.x and 1.x they became", () => {
-    const sorted = ["1.0.0.1", "0.5.10.0", "0.5.5.4", "4.5.5.4", "4.5.4.11", "4.4.0.13"].sort((a, b) =>
-      compareGameVersions("poe2", a, b)
+    const sorted = ["1.0.0.1", "0.5.10.0", "0.5.5.4", "4.5.5.4", "4.5.4.11", "4.4.0.13"].sort(
+      (a, b) => compareGameVersions("poe2", a, b)
     );
 
     expect(sorted).toEqual(["4.4.0.13", "4.5.4.11", "4.5.5.4", "0.5.5.4", "0.5.10.0", "1.0.0.1"]);
