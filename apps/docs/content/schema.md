@@ -1,6 +1,6 @@
 # Record format
 
-Every record has the same outer shape, whatever it describes: fields at the top level are the stable contract, and everything else from the game files sits in `ext`.
+Every record has the same outer shape. Top-level fields are the stable contract. Everything else from the game files sits in `ext`.
 
 ## Common fields
 
@@ -16,9 +16,11 @@ Every record has the same outer shape, whatever it describes: fields at the top 
 
 Top-level fields such as `name` and `itemClass` are normalized and documented. A change to one of them is a schema change, announced in the [changelog](./changelog.md).
 
-`ext` keeps the game files' own field names and values, unchanged. Nothing is dropped, so you can reach data that ExileData has not normalized yet. It is not a stable contract, though: its fields follow the game files and can differ between games and patches. Read `ext` defensively, and expect fields to appear or disappear.
+`ext` keeps the game files' own field names and values, unchanged. Nothing is dropped, so you can reach data that ExileData has not normalized yet.
 
-When a field in `ext` proves useful and stable, it is promoted to a top-level field in a later schema version.
+`ext` is not a stable contract. Its fields follow the game files and can differ between games and patches. Fields can appear or disappear, so check that a field exists before you use it.
+
+When an `ext` field proves useful and stable, a later schema version moves it to the top level.
 
 ## Base items
 
@@ -49,6 +51,6 @@ Game-specific fields also appear, for example `skills_granted` on Path of Exile 
 
 ## What is left out
 
-The game files contain internal placeholder entries with no name, such as `RandomFossilOutcome*`. These are not real items, so ExileData leaves them out. There are about 420 of them per game.
+ExileData leaves out the game files' internal placeholder entries with no name, such as `RandomFossilOutcome*`. They are not real items. There are about 420 per game.
 
 The full field list for every shape is in the [API reference](/api#schemas).

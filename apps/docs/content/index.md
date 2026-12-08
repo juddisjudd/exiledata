@@ -1,16 +1,16 @@
 # ExileData documentation
 
-ExileData serves Path of Exile 1 and 2 game data over HTTP. Each game patch becomes its own dataset of normalized records, so your tool reads JSON instead of parsing game files. Query the data through the API with a key, or [download](./downloads.md) whole patches without one.
+ExileData serves Path of Exile 1 and 2 game data as normalized JSON records, one dataset per patch. Query it through the API with a key, or [download](./downloads.md) whole patches without one.
 
-> ExileData is in preview. The API can change between releases, and every change is listed in the [changelog](./changelog.md).
+> ExileData is in preview. The API can change between releases. The [changelog](./changelog.md) lists every change.
 
 ## Quick start
 
 ### 1. Get an API key
 
-Every request under `/v1` needs a key. Keys are issued by hand during the preview, so ask [@juddisjudd](https://github.com/juddisjudd) for one.
+Every request under `/v1` needs a key. During the preview, ask [@juddisjudd](https://github.com/juddisjudd) for one.
 
-Keep the key out of client-side code and public repositories. The examples in these docs read it from an environment variable:
+Keep the key out of client-side code and public repositories. The examples read it from an environment variable:
 
 ```sh
 $ export EXILEDATA_KEY="exd_..."
@@ -43,12 +43,14 @@ $ curl -H "x-api-key: $EXILEDATA_KEY" \
 
 ### 3. Pin the patch
 
-`meta.gameVersion` names the patch that answered. Without `?version=`, you always get the newest patch, so the data can change under you when a new patch ships. To keep it fixed, send the patch you tested against:
+To keep the data fixed, send `?version=` with the patch you tested against:
 
 ```sh
 $ curl -H "x-api-key: $EXILEDATA_KEY" \
     "https://api.exiledata.dev/v1/poe2/bases?version=0.5.5.4&itemClass=Amulet"
 ```
+
+Without it, you get the newest patch, and the data changes when a new patch ships. `meta.gameVersion` names the patch that answered.
 
 [Datasets and versions](./datasets.md) explains how patches are published and replaced.
 
@@ -70,4 +72,4 @@ $ curl -H "x-api-key: $EXILEDATA_KEY" \
 - [API reference](/api): every endpoint and parameter.
 - [Downloads](./downloads.md): every file of a patch as JSON, without a key.
 
-There is no published SDK yet. The [OpenAPI document](/openapi.json) works with client generators and with tools such as Postman or Insomnia.
+There is no published SDK yet. The [OpenAPI document](/openapi.json) works with client generators, Postman and Insomnia.

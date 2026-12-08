@@ -10,15 +10,15 @@ Send the key in the `x-api-key` header:
 $ curl -H "x-api-key: $EXILEDATA_KEY" "https://api.exiledata.dev/v1/games"
 ```
 
-`Authorization: Bearer exd_...` works too. Use whichever your HTTP client makes easier.
+`Authorization: Bearer exd_...` works too.
 
-Keys are issued by hand during the preview. Keep yours out of client-side code and public repositories: anyone who has it uses your rate limit. If a key leaks, ask for it to be revoked and replaced.
+Keys are issued by hand during the preview. Keep yours out of client-side code and public repositories. Anyone who has it uses your rate limit. If a key leaks, ask for it to be revoked and replaced.
 
 `/health`, `/status` and `/openapi.json` need no key.
 
 ## Rate limits
 
-Each key allows a set number of requests per minute. The default is 120. Every response to a request with a valid key carries three headers:
+Each key allows 120 requests per minute by default. Every response to a request with a valid key carries three headers:
 
 | Header                  | Meaning                                  |
 | ----------------------- | ---------------------------------------- |
@@ -26,9 +26,9 @@ Each key allows a set number of requests per minute. The default is 120. Every r
 | `x-ratelimit-remaining` | Requests left in the current minute      |
 | `x-ratelimit-reset`     | Seconds until the minute resets          |
 
-The count resets at the start of each clock minute. When it runs out, the API answers `429` with a `retry-after` header in seconds. Wait that long before the next request.
+The count resets at the start of each clock minute. When it runs out, the API answers `429` with a `retry-after` header in seconds. Wait that long, then retry.
 
-Data changes only when a patch is published or rebuilt, so cache responses on your side. Store what you read per `meta.gameVersion`, and refresh it when that patch's `generatedAt` in `GET /v1/versions` changes.
+Cache responses on your side. Data changes only when a patch is published or rebuilt. Store what you read per `meta.gameVersion`, and refresh it when that patch's `generatedAt` in `GET /v1/versions` changes.
 
 ## Errors
 
