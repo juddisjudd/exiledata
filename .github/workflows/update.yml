@@ -31,7 +31,7 @@ jobs:
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-      GGPK_EXPLORER_VERSION: v1.14.12
+      GGPK_EXPLORER_VERSION: v1.17.4
       DAT_SCHEMA: /tmp/schema.min.json
       DAT_SCHEMA_URL: ${{ inputs.schema || 'https://github.com/poe-tool-dev/dat-schema/releases/latest/download/schema.min.json' }}
       FORCE: ${{ inputs.force && '--force' || '' }}
