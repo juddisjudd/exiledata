@@ -233,7 +233,8 @@ shows it as a notice. The next run tries again. Usually it succeeds once dat-sch
 
 `.github/workflows/update.yml` runs `update` against R2 every hour. `.github/workflows/current.yml`
 checks the patch servers every five minutes and starts `update.yml` as soon as a game's patch
-changes.
+changes. To publish a patch before dat-schema releases its fix, start `update.yml` with the URL of
+a `schema.min.json` built from that fix: `gh workflow run update.yml -f schema=<url>`.
 
 ## Contributing
 
