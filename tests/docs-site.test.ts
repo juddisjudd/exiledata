@@ -103,6 +103,19 @@ describe("docs site", () => {
     expect(() => new Function(script!)).not.toThrow();
   });
 
+  it("puts the What changed browser and json viewer on the Changes page", async () => {
+    const html = pages.get("changes.html")!;
+    const changesJs = await readFile(path.join(out, "changes.js"), "utf8");
+    const viewerJs = await readFile(path.join(out, "json-viewer.js"), "utf8");
+
+    expect(html).toContain(`<body class="wide">`);
+    expect(html).toContain(`data-base="https://data.exiledata.dev"`);
+    expect(html).toContain(`<script src="/json-viewer.js" defer></script>`);
+    expect(html).toContain(`<script src="/changes.js" defer></script>`);
+    expect(() => new Function(changesJs)).not.toThrow();
+    expect(() => new Function(viewerJs)).not.toThrow();
+  });
+
   it("gives every page a link preview card, and renders the landing page's", async () => {
     for (const page of NAV) {
       const html = pages.get(`${page.slug}.html`)!;

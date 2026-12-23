@@ -11,7 +11,7 @@ export interface NavPage {
 export const NAV: NavPage[] = [
   { slug: "index", title: "Overview", group: "Start" },
   { slug: "downloads", title: "Downloads", group: "Data" },
-  { slug: "changes", title: "What changed", group: "Data" },
+  { slug: "changes", title: "What changed", group: "Data", wide: true },
   { slug: "endpoints", title: "Endpoints", group: "Data" },
   { slug: "datasets", title: "Patches and versions", group: "Reference" },
   { slug: "schema", title: "Record format", group: "Reference" },

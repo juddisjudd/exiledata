@@ -447,21 +447,56 @@
     job = j;
     ui.find.value = "";
     ui.title.textContent = options.title;
-    ui.actions.replaceChildren(
-      ...options.links.map((link) => {
-        const a = document.createElement("a");
-        a.className = "btn";
-        a.href = link.href;
-        a.textContent = link.text;
-        return a;
-      })
-    );
+    const actions = [];
+    if (options.copy) {
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "btn";
+      copy.textContent = "Copy";
+      copy.addEventListener("click", async () => {
+        const text = j.options.text != null ? j.options.text : j.blocks.map((b) => b.text).join("");
+        try {
+          await window.navigator.clipboard.writeText(text);
+          copy.textContent = "Copied";
+          window.setTimeout(() => {
+            if (copy.isConnected) copy.textContent = "Copy";
+          }, 1500);
+        } catch {
+          copy.textContent = "Copy failed";
+        }
+      });
+      actions.push(copy);
+    }
+    for (const link of options.links || []) {
+      const a = document.createElement("a");
+      a.className = "btn";
+      a.href = link.href;
+      a.textContent = link.text;
+      actions.push(a);
+    }
+    ui.actions.replaceChildren(...actions);
     ui.scroller.scrollTop = 0;
     ui.scroller.scrollLeft = 0;
     status(j);
     if (!ui.dialog.open) ui.dialog.showModal();
     lineHeight = parseFloat(window.getComputedStyle(ui.lines).lineHeight) || 20;
     ui.scroller.focus({ focusVisible: false });
+    if (options.text != null) {
+      const text = String(options.text);
+      j.loaded = text.length;
+      for (let pos = 0; pos < text.length;) {
+        let end = Math.min(text.length, pos + BLOCK);
+        if (end < text.length) {
+          const nl = text.indexOf("\n", end);
+          end = nl === -1 ? text.length : nl + 1;
+        }
+        index(j, text.slice(pos, end));
+        pos = end;
+      }
+      j.done = true;
+      schedule();
+      return;
+    }
     load(j).catch(() => {
       if (job !== j) return;
       j.failed = true;
@@ -473,5 +508,5 @@
     if (ui && ui.dialog.open) ui.dialog.close();
   }
 
-  window.jsonViewer = { open, close };
+  window.jsonViewer = { open, close, highlight };
 })();
