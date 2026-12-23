@@ -18,6 +18,8 @@ const REPEATED = ["normalized/", "base_items/"];
 /** Files that hold several collections, so their records are one level down. */
 const NESTED =
   /^(passive_skill_trees\/.*|character_constants|cluster_jewels|enchantments|level_scaling|mods_by_base|timeless_jewels)\.json$/;
+/** Raise it when the comparison itself changes: patches still kept are then compared again. */
+const COMPARISON = 2;
 const CACHE_CONTROL = "public, max-age=60";
 const CONCURRENCY = 8;
 
@@ -43,6 +45,8 @@ export interface PatchChanges extends Counts {
   generatedAt: string;
   /** When each of the two patches was built, so a rebuilt patch is compared again. */
   builds: [string, string];
+  /** The version of the comparison; absent in the first one. */
+  comparison?: number;
   /** True when the exporter or its schema differed, null when a patch did not record them. */
   toolsChanged: boolean | null;
   files: ChangedFile[];
@@ -143,6 +147,7 @@ function comparePatches(
     to: to.manifest.gameVersion,
     generatedAt: now.toISOString(),
     builds: [from.manifest.generatedAt, to.manifest.generatedAt],
+    comparison: COMPARISON,
     toolsChanged: toolsChanged(from.manifest, to.manifest),
     ...total,
     files
@@ -187,7 +192,8 @@ export async function recordChanges(options: {
       if (
         existing?.from === from.gameVersion &&
         existing.builds[0] === from.generatedAt &&
-        existing.builds[1] === to.generatedAt
+        existing.builds[1] === to.generatedAt &&
+        existing.comparison === COMPARISON
       ) {
         continue;
       }

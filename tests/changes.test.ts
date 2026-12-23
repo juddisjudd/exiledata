@@ -71,6 +71,19 @@ describe("diffFile", () => {
     expect(diff.changed).toEqual([]);
   });
 
+  it("ignores labels that are only numbered by position", () => {
+    const diff = diffFile(
+      { A: { generated_name: "Stat_1", files: ["x"] }, B: { generated_name: "Stat_2" } },
+      { A: { generated_name: "Stat_2", files: ["y"] }, B: { generated_name: "Stat_3" } }
+    );
+
+    expect(diff).toEqual({
+      added: [],
+      removed: [],
+      changed: [{ key: "A", fields: [{ path: "files", from: ["x"], to: ["y"] }] }]
+    });
+  });
+
   it("goes one level down in files that hold several collections", () => {
     const diff = diffFile(
       { passives: { 1: { name: "Life" }, 2: { name: "Mana" } }, roots: [1], size: 1 },
@@ -188,6 +201,18 @@ describe("recordChanges", () => {
     await publish("1.0.2", { mods: { A: 4 } }, newer, "2026-12-03T00:00:00.000Z");
     expect(await record()).toEqual([]);
     expect(lines.at(-1)).toMatch(/keeping the changes/);
+  });
+
+  it("compares kept patches again when the comparison itself changed", async () => {
+    await publish("1.0.1", { mods: { A: 1 } });
+    await publish("1.0.2", { mods: { A: 2 } });
+    await record();
+    const index = await json<ChangesIndex>("index.json");
+    delete index.games.poe2![0]!.comparison;
+    await store.put("downloads/changes/index.json", JSON.stringify(index));
+
+    expect((await record()).map((c) => c.to)).toEqual(["1.0.2"]);
+    expect(await record()).toEqual([]);
   });
 
   it("flags a first comparison across a tool update, and leaves unknown tools as null", async () => {

@@ -8,6 +8,7 @@ Each patch is compared with the patch published before it. Records are matched b
 
 These parts are left out:
 
+- `generated_name` in `stats_by_file.json`. It is numbered by position, so one new stat renumbers the rest.
 - `normalized/` and `base_items/`, because `base_items.json` holds the same data.
 - `pob_tree/`. The same trees are compared in `passive_skill_trees/`.
 

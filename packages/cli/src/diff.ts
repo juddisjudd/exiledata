@@ -27,6 +27,9 @@ interface Entry extends DiffRecord {
 /** Fields that identify a record in the files that are lists, most specific first. */
 const KEY_FIELDS = ["id", "ids", "metadata_id"];
 
+/** Labels the exporter numbers by position, so one new record renumbers the rest. */
+const IGNORED_FIELDS = new Set(["generated_name"]);
+
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -89,9 +92,9 @@ function entriesOf(before: unknown, after: unknown, nested: boolean): [Entry[], 
 function fieldChanges(from: unknown, to: unknown, path = ""): FieldChange[] {
   if (isDeepStrictEqual(from, to)) return [];
   if (isObject(from) && isObject(to)) {
-    return [...new Set([...Object.keys(from), ...Object.keys(to)])].flatMap((key) =>
-      fieldChanges(from[key], to[key], path ? `${path}.${key}` : key)
-    );
+    return [...new Set([...Object.keys(from), ...Object.keys(to)])]
+      .filter((key) => !IGNORED_FIELDS.has(key))
+      .flatMap((key) => fieldChanges(from[key], to[key], path ? `${path}.${key}` : key));
   }
   if (
     Array.isArray(from) &&
@@ -134,7 +137,8 @@ export function diffFile(before: unknown, after: unknown, nested = false): FileD
     const paired = Math.min(left.length, right.length);
     for (let i = 0; i < paired; i++) {
       const { value, ...record } = right[i]!;
-      diff.changed.push({ ...record, fields: fieldChanges(left[i]!.value, value) });
+      const fields = fieldChanges(left[i]!.value, value);
+      if (fields.length > 0) diff.changed.push({ ...record, fields });
     }
     diff.removed.push(...left.slice(paired));
     diff.added.push(...right.slice(paired));
