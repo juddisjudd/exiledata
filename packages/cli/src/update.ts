@@ -10,6 +10,7 @@ import {
   type ObjectStorage
 } from "@exiledata/storage";
 import type { Dataset, Game } from "@exiledata/schema";
+import { recordChanges } from "./changes.js";
 import {
   DOWNLOADS_PREFIX,
   prunePatches,
@@ -330,10 +331,16 @@ export async function update(options: UpdateOptions = {}): Promise<Game[]> {
         log(`${game}: published, but the tables were not saved: ${(error as Error).message}`);
       }
       if (!options.dryRun) {
-        await prunePatches({ games: [game], store, datasets, log, now: now() }).catch(
-          (error: Error) =>
-            log(`${game}: published, but older patches were not removed: ${error.message}`)
-        );
+        try {
+          // Pruning first would lose the older patch before it was compared.
+          await recordChanges({ games: [game], store, log, now: now() });
+          await prunePatches({ games: [game], store, datasets, log, now: now() });
+        } catch (error) {
+          log(
+            `${game}: published, but recording changes and removing older patches ` +
+              `did not finish: ${(error as Error).message}`
+          );
+        }
       }
     } catch (error) {
       log(`${game}: update failed: ${(error as Error).message}`);

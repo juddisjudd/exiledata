@@ -32,6 +32,12 @@ export default tseslint.config(
       globals: {
         document: "readonly",
         window: "readonly",
+        location: "readonly",
+        history: "readonly",
+        fetch: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+        URLSearchParams: "readonly",
         FontFace: "readonly",
         Image: "readonly",
         MouseEvent: "readonly"

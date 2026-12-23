@@ -2,6 +2,13 @@
 
 Changes to the API, the record format and the published datasets, newest first.
 
+## 2026-12-23
+
+### Added
+
+- [What changed](./changes.md) shows the records each patch added, removed and changed. The same data is at `https://data.exiledata.dev/changes/index.json`, and it stays after a patch is removed.
+- `tools` in `manifest.json` names the exporter version and the dat-schema checksum behind a patch. Older patches do not have it.
+
 ## 2026-11-18
 
 ### Breaking changes

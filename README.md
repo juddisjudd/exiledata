@@ -202,6 +202,7 @@ pnpm exiledata patch --publish                # also publish current.json to dat
 pnpm exiledata update --check                 # which games are behind the published downloads
 pnpm exiledata update                         # export, ingest and publish every game that is behind
 pnpm exiledata update poe2 --force --dry-run  # rebuild one game without writing to storage
+pnpm exiledata downloads changes              # record what changed, where that is missing
 pnpm exiledata downloads prune                # list the patches older than the two newest
 ```
 
@@ -227,6 +228,11 @@ After each publish, `update` keeps each game's two newest published patches and 
 one: its entry in `downloads/index.json`, its downloads, its dataset and its saved tables. The
 index is written first, so it never lists a patch whose files are gone. `downloads prune` does the
 same by hand, and removes nothing until you add `--yes`.
+
+Before it removes anything, `update` compares each published patch with the one before it and
+writes the result to `downloads/changes/{game}/{patch}/`, which is never pruned. If that fails, no
+patch is removed. `downloads changes` does the same by hand, only where a comparison is missing.
+The docs show it on [What changed](https://docs.exiledata.dev/changes).
 
 A patch that still cannot be published goes into `downloads/status.json`, and the Downloads page
 shows it as a notice. The next run tries again. Usually it succeeds once dat-schema catches up.

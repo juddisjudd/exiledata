@@ -2,6 +2,7 @@
 import { Command } from "commander";
 import { ingest } from "./ingest.js";
 import { deleteDataset, listDatasets } from "./datasets.js";
+import { recordDownloadChanges } from "./changes.js";
 import { listDownloads, pruneDownloads, publishDownloads } from "./downloads.js";
 import { parseGames } from "./games.js";
 import { patchVersion } from "./patch.js";
@@ -67,7 +68,16 @@ downloads
   .option("--game <game>", "poe1 or poe2 (default: both)")
   .option("--keep <count>", "published patches to keep per game", "2")
   .option("--yes", "remove them; without it, only list them")
-  .action(pruneDownloads);
+  .action(async (options) => {
+    if (options.yes) await recordDownloadChanges(options);
+    await pruneDownloads(options);
+  });
+
+downloads
+  .command("changes")
+  .description("Record what changed between published patches, where that is missing")
+  .option("--game <game>", "poe1 or poe2 (default: both)")
+  .action((options) => recordDownloadChanges(options));
 
 program
   .command("patch")

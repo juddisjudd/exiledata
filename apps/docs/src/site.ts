@@ -2,6 +2,7 @@ import { copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/p
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderApiReference, type OpenApiDocument } from "./api-reference.js";
+import { CHANGES_PLACEHOLDER, changesBrowser } from "./changes.js";
 import { DOWNLOADS_PLACEHOLDER, downloadsBrowser } from "./downloads.js";
 import { fileMapPage } from "./file-map.js";
 import type { FileMapData } from "./file-map-data.js";
@@ -14,6 +15,7 @@ const docsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 export const PATHS = {
   content: path.join(docsDir, "content"),
   docsCss: path.join(docsDir, "public", "docs.css"),
+  changesJs: path.join(docsDir, "public", "changes.js"),
   fileMapJs: path.join(docsDir, "public", "file-map.js"),
   jsonViewerJs: path.join(docsDir, "public", "json-viewer.js"),
   tooltip: path.join(docsDir, "public", "tooltip"),
@@ -242,7 +244,12 @@ async function loadPage(
   return {
     page,
     title: title || page.title,
-    html: fileMapPage(html.replace(DOWNLOADS_PLACEHOLDER, downloadsBrowser()), fileMap),
+    html: fileMapPage(
+      html
+        .replace(DOWNLOADS_PLACEHOLDER, downloadsBrowser())
+        .replace(CHANGES_PLACEHOLDER, changesBrowser()),
+      fileMap
+    ),
     headings
   };
 }
@@ -316,6 +323,7 @@ export async function buildSite(outDir = PATHS.out): Promise<string[]> {
   await copyFile(PATHS.baseCss, path.join(outDir, "base.css"));
   await copyFile(PATHS.themeJs, path.join(outDir, "theme.js"));
   await copyFile(PATHS.docsCss, path.join(outDir, "docs.css"));
+  await copyFile(PATHS.changesJs, path.join(outDir, "changes.js"));
   await copyFile(PATHS.fileMapJs, path.join(outDir, "file-map.js"));
   await copyFile(PATHS.jsonViewerJs, path.join(outDir, "json-viewer.js"));
   await cp(PATHS.tooltip, path.join(outDir, "tooltip"), { recursive: true });

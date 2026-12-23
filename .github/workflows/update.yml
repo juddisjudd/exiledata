@@ -74,3 +74,7 @@ jobs:
       - name: Update
         if: steps.check.outputs.stale != ''
         run: pnpm exiledata update ${{ steps.check.outputs.stale }} $FORCE
+
+      # Usually finds nothing to do: `update` records changes itself unless that failed.
+      - name: Record patch changes
+        run: pnpm exiledata downloads changes

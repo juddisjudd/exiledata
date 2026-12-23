@@ -12,7 +12,7 @@ https://data.exiledata.dev/{game}/{patch}/{file}
 
 For example, [`https://data.exiledata.dev/poe2/0.5.5.4/mods.min.json`](https://data.exiledata.dev/poe2/0.5.5.4/mods.min.json). A file at a patch address never changes, so you can cache it for good.
 
-Download any patch you want to keep. Only the two newest patches of each game are kept. When a new patch is published, the oldest one is removed and its addresses return 404.
+Download any patch you want to keep. Only the two newest patches of each game are kept. When a new patch is published, the oldest one is removed and its addresses return 404. [What changed](./changes.md) keeps the differences between patches for good.
 
 To follow the newest patch, write `latest` in place of the patch. `latest` redirects to the patch address. Every file response carries an `x-exiledata-patch` header that names the patch you got.
 

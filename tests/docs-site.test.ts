@@ -49,6 +49,7 @@ describe("docs site", () => {
       "assets/fonts/geist-latin-wght-normal.woff2",
       "assets/fonts/geist-mono-latin-wght-normal.woff2",
       "file-map.js",
+      "changes.js",
       "json-viewer.js",
       "tooltip/renderer.js",
       "tooltip/fontin-smallcaps.ttf",

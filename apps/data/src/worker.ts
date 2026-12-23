@@ -129,6 +129,10 @@ export async function handle(request: Request, env: Env, now = Date.now()): Prom
     return serve(request, env, `${PREFIX}/${segments[0]}`, undefined, download);
   }
 
+  if (segments[0] === "changes" && segments.length > 1) {
+    return serve(request, env, `${PREFIX}/${segments.join("/")}`, undefined, download);
+  }
+
   const [game, patch, ...rest] = segments;
   if (!game || !GAMES.has(game)) return notFound();
 

@@ -699,6 +699,140 @@
   border-color: var(--err);
 }
 
+/* What changed */
+.ch-totals {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.ch-add {
+  color: var(--ok);
+}
+
+.ch-del {
+  color: var(--err);
+}
+
+.ch-mod {
+  color: var(--fg-1);
+}
+
+#changes .dl-group-title {
+  overflow-wrap: anywhere;
+}
+
+.ch-body {
+  padding: 0 0 16px 18px;
+}
+
+.prose .ch-kind {
+  margin: 12px 0 8px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--fg-0);
+}
+
+.ch-record {
+  margin-bottom: 12px;
+}
+
+details.ch-record {
+  margin-bottom: 4px;
+}
+
+.prose .ch-head {
+  margin: 0 0 6px;
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+summary.ch-head {
+  cursor: pointer;
+}
+
+.ch-label {
+  margin-right: 8px;
+  font-weight: 500;
+  color: var(--fg-0);
+}
+
+.ch-key {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--fg-2);
+}
+
+.ch-body .table {
+  margin: 0;
+}
+
+.ch-fields {
+  min-width: 520px;
+  table-layout: fixed;
+}
+
+.ch-fields th:first-child {
+  width: 26%;
+}
+
+.ch-path {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.prose .ch-value {
+  max-height: 320px;
+  margin: 0;
+  padding: 0 0 0 8px;
+  overflow: auto;
+  border: 0;
+  border-left: 2px solid var(--line-2);
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--fg-0);
+}
+
+.prose .ch-value.add {
+  border-left-color: var(--ok);
+}
+
+.prose .ch-value.del {
+  border-left-color: var(--err);
+}
+
+.ch-value:focus-visible,
+.ch-head:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.ch-none {
+  font-size: var(--fs-sm);
+  color: var(--fg-2);
+}
+
+.prose .ch-raw {
+  margin: 12px 0 0;
+  font-size: var(--fs-sm);
+}
+
+.dl-status > p {
+  margin: 0;
+}
+
+.dl-status > .btn {
+  margin-top: 10px;
+}
+
 .prose .dl-get {
   display: inline-flex;
   align-items: center;
@@ -1037,6 +1171,31 @@
 
   .dl .col-pretty {
     display: none;
+  }
+
+  .ch-fields {
+    min-width: 0;
+  }
+
+  .ch-fields thead {
+    display: none;
+  }
+
+  .ch-fields td {
+    display: block;
+  }
+
+  .ch-fields td[data-side] {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .ch-fields td[data-side]::before {
+    content: attr(data-side);
+    display: block;
+    margin-bottom: 2px;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
   }
 
   .jv {

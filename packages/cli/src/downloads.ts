@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -12,7 +13,13 @@ import {
 import { SCHEMA_VERSION, type Dataset, type Game } from "@exiledata/schema";
 import { GAMES, parseGame } from "./games.js";
 import { megabytes, printTable, shortTime } from "./format.js";
-import { buildRelease, mergeIndex, type DownloadIndex, type Manifest } from "./release.js";
+import {
+  buildRelease,
+  mergeIndex,
+  type DownloadIndex,
+  type ExportTools,
+  type Manifest
+} from "./release.js";
 
 export const DOWNLOADS_PREFIX = "downloads";
 /** Kept to re-fit the next patch against, since GGG's CDN drops a patch once the next ships. */
@@ -40,6 +47,20 @@ export const contentType = (file: string) =>
 export async function readJson<T>(store: ObjectStorage, key: string): Promise<T | undefined> {
   const data = await store.get(key);
   return data ? (JSON.parse(Buffer.from(data).toString("utf8")) as T) : undefined;
+}
+
+async function exportTools(env: NodeJS.ProcessEnv): Promise<ExportTools | undefined> {
+  const schema = env.DAT_SCHEMA && (await readFile(env.DAT_SCHEMA, "utf8").catch(() => undefined));
+  if (!schema && !env.GGPK_EXPLORER_VERSION) return undefined;
+  const tools: ExportTools = {};
+  if (env.GGPK_EXPLORER_VERSION) tools.ggpkExplorer = env.GGPK_EXPLORER_VERSION;
+  if (schema) {
+    const { tables } = JSON.parse(schema) as { tables?: unknown };
+    tools.datSchema = createHash("sha256")
+      .update(JSON.stringify(tables ?? null))
+      .digest("hex");
+  }
+  return tools;
 }
 
 /** Writes the index last, so a failed upload never lists a half-published patch. */
@@ -83,7 +104,8 @@ export async function publishDownloads(options: {
     extractDir: options.extractDir,
     gameVersion,
     schemaVersion: dataset.metadata.schemaVersion ?? SCHEMA_VERSION,
-    normalized: { base_items: dataset.entities }
+    normalized: { base_items: dataset.entities },
+    tools: await exportTools(options.env ?? process.env)
   });
   const { manifest, objects } = release;
   const total = [...objects.values()].reduce((sum, data) => sum + data.byteLength, 0);

@@ -41,11 +41,19 @@ export interface ManifestTree {
   archive: FileVariant;
 }
 
+/** What exported the patch, so a tool update is not mistaken for a game change. */
+export interface ExportTools {
+  ggpkExplorer?: string;
+  /** A checksum of the dat-schema tables, which stays the same when only its date changes. */
+  datSchema?: string;
+}
+
 export interface Manifest {
   game: Game;
   gameVersion: string;
   generatedAt: string;
   schemaVersion: string;
+  tools?: ExportTools;
   archive: FileVariant;
   trees?: ManifestTree[];
   folders: Record<string, string>;
@@ -141,6 +149,7 @@ export async function buildRelease(options: {
   gameVersion: string;
   schemaVersion: string;
   normalized: Record<string, unknown[]>;
+  tools?: ExportTools;
   now?: Date;
 }): Promise<Release> {
   const { game, extractDir, gameVersion } = options;
@@ -243,6 +252,7 @@ export async function buildRelease(options: {
     gameVersion,
     generatedAt: (options.now ?? new Date()).toISOString(),
     schemaVersion: options.schemaVersion,
+    ...(options.tools ? { tools: options.tools } : {}),
     archive: variant(archivePath, zipped),
     trees,
     folders: Object.fromEntries(

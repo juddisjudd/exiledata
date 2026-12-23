@@ -46,6 +46,17 @@ come from `src/file-descriptions.ts`; add a line there when the extractor gains 
 `list` prints the published patches from the index. Both commands use the storage that
 `DATASET_STORAGE_DRIVER` selects, so set it to `r2` to publish to production.
 
+```
+exiledata downloads changes [--game <game>]
+```
+
+Compares each published patch with the one before it and writes the added, removed and changed
+records to `downloads/changes/<game>/<patch>/`. Pairs already compared are skipped, unless one of
+the patches was rebuilt since. `update` and `downloads prune --yes` run it before they remove
+patches. `GGPK_EXPLORER_VERSION` and `DAT_SCHEMA` are recorded in each published manifest, so a
+comparison across a tool update is marked with `toolsChanged`. A new file that holds several
+collections needs adding to `NESTED` in `src/changes.ts`.
+
 ## Patches
 
 ```

@@ -125,6 +125,18 @@ describe("data.exiledata.dev worker", () => {
     expect((await get("/poe1/latest/mods.min.json")).status).toBe(404);
   });
 
+  it("serves the change history, and nothing outside it", async () => {
+    bucket.set("downloads/changes/index.json", { games: {} });
+    bucket.set("downloads/changes/poe2/4.5.5.3/files/mods.json", { added: [] });
+
+    expect((await get("/changes/index.json")).status).toBe(200);
+    expect(await (await get("/changes/poe2/4.5.5.3/files/mods.json")).json()).toEqual({
+      added: []
+    });
+    expect((await get("/changes")).status).toBe(404);
+    expect((await get("/changes/..%2f..%2fpoe2/4.5.5.3/dataset.json")).status).toBe(404);
+  });
+
   it("serves the index", async () => {
     const res = await get("/index.json");
 

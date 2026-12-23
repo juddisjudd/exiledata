@@ -23,6 +23,9 @@ HTML in `dist/site`, which Cloudflare serves as static assets. There is no Worke
   which streams the file and draws only the lines in view, so the largest files stay responsive.
   Because the browser's own find sees only those lines, the viewer has its own search box, which
   Ctrl+F focuses. The size links download the file, through the data server's `?download`.
+- `public/changes.js`: the patch comparison on `/changes`, which replaces the
+  `<!-- changes-browser -->` marker in `content/changes.md`. It reads
+  `https://data.exiledata.dev/changes/index.json` and loads a file's records when it is opened.
 - `src/file-map.ts`: the diagrams and worked examples on `/file-map`, which replace the
   `<!-- file-map poe2 -->` and `<!-- file-map poe1 -->` markers in `content/file-map.md`. The
   diagrams are drawn as SVG at build time; `public/file-map.js` adds selection and the detail

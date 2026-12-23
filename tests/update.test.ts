@@ -338,7 +338,7 @@ describe("update", () => {
     };
     await put("downloads/index.json", JSON.stringify(published));
     for (const v of ["4.5.5.3", "4.5.5.2"]) {
-      await put(`downloads/poe2/${v}/manifest.json`, "{}");
+      await put(`downloads/poe2/${v}/manifest.json`, JSON.stringify(entry(v)));
       await saved("poe2", v);
     }
 
@@ -351,6 +351,34 @@ describe("update", () => {
     expect(await store.get("downloads/poe2/4.5.5.3/manifest.json")).toBeDefined();
     expect(await store.get("refit/poe2/4.5.5.3/tables.json")).toBeDefined();
     expect(lines).toContain("poe2: keeping 4.5.6.0, 4.5.5.3; removing 4.5.5.2");
+  });
+
+  it("removes no patch when recording the changes fails", async () => {
+    const entry = (gameVersion: string) => ({
+      gameVersion,
+      generatedAt: "2026-09-18T12:00:00.000Z",
+      files: 1,
+      bytes: 1,
+      archive: { path: "broken.zip", bytes: 1, sha256: "" }
+    });
+    const published: DownloadIndex = {
+      updatedAt: "2026-09-18T12:00:00.000Z",
+      games: { poe2: { latest: "4.5.5.3", versions: ["4.5.5.3", "4.5.5.2"].map(entry) } }
+    };
+    await put("downloads/index.json", JSON.stringify(published));
+    for (const v of ["4.5.5.3", "4.5.5.2"]) {
+      await put(`downloads/poe2/${v}/manifest.json`, JSON.stringify(entry(v)));
+      await put(`downloads/poe2/${v}/broken.zip`, "not a zip");
+      await saved("poe2", v);
+    }
+
+    await run();
+
+    const index = (await json<DownloadIndex>("downloads/index.json"))!;
+    expect(index.games.poe2!.latest).toBe("4.5.6.0");
+    expect(index.games.poe2!.versions).toHaveLength(3);
+    expect(await store.get("downloads/poe2/4.5.5.2/manifest.json")).toBeDefined();
+    expect(lines.join("\n")).toMatch(/recording changes and removing older patches did not finish/);
   });
 
   it("saves the tables of a published patch that has none saved yet", async () => {
