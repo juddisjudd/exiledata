@@ -15,6 +15,10 @@ Changes to the downloads, the endpoints and the record format, newest first.
 - [What changed](./changes.md) shows the records each patch added, removed and changed. The same data is at `https://data.exiledata.dev/changes/index.json`, and it stays after a patch is removed.
 - `tools` in `manifest.json` names the exporter version and the dat-schema checksum behind a patch. Older patches do not have it.
 
+### Fixed
+
+- **Download `poe2` `1.0.1.1` again if you got it before 22:00 UTC on 2026-12-23.** The first build had no `trade_stats` in `stat_translations/`. The files were replaced at the same addresses, so skip your cache. In the new build, `generatedAt` in `manifest.json` is `2026-12-23T21:50:19.986Z`.
+
 ## 2026-11-18
 
 ### Breaking changes
