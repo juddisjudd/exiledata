@@ -6,8 +6,7 @@ the page itself.
 
 The design follows https://pobredux.com: its color tokens (with a light theme through
 `prefers-color-scheme`), Geist and Geist Mono self-hosted from `public/assets/fonts/`, uppercase
-labels and hairline sections. The admin dashboard in `apps/api/public/admin.html` uses the same
-tokens.
+labels and hairline sections.
 
 ## Shared with the docs
 
@@ -32,13 +31,11 @@ System (the default), Light and Dark, chosen from the switch in the shared heade
 - Every color token in `public/base.css` is `light-dark(light, dark)`. With no `data-theme` on
   `<html>` the page follows the OS; `data-theme="light"` or `"dark"` forces one.
 - The light theme has its own palette: white surfaces raised above a tinted page with a soft
-  shadow, white table bodies and an ink primary button. The admin usage grid is blue in light and
-  white in dark (`--heat`).
+  shadow, white table bodies and an ink primary button.
 - The choice is stored in the `exiledata_theme` cookie on `.exiledata.dev`, so it carries between
-  the landing page, the docs and the admin panel. System means no cookie. An inline script in each
+  the landing page and the docs. System means no cookie. An inline script in each
   page's `<head>` applies it before first paint; `public/theme.js` handles the switch and is
-  copied into the docs. The admin page (`apps/api/public/admin.html`) keeps its own copy of the
-  tokens and script because it is served by the API under its own CSP.
+  copied into the docs.
 - `tests/theme.test.ts` fails if the dark palette changes, if light surfaces stop sitting above
   the page, or if light text contrast drops below its floors.
 

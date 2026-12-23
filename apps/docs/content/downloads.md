@@ -23,6 +23,7 @@ To follow the newest patch, write `latest` in place of the patch. `latest` redir
 | One patch's file list    | `https://data.exiledata.dev/{game}/{patch}/manifest.json`                            |
 | One patch's JSON, zipped | `https://data.exiledata.dev/{game}/{patch}/{game}-{patch}.zip`                       |
 | One PoB tree, zipped     | `https://data.exiledata.dev/{game}/{patch}/{game}-{patch}-pob-tree-{tree}.zip`       |
+| Current patch and status | [`https://data.exiledata.dev/v1/patches`](./endpoints.md)                            |
 | Patches not out yet      | [`https://data.exiledata.dev/status.json`](https://data.exiledata.dev/status.json)   |
 | Each game's live patch   | [`https://data.exiledata.dev/current.json`](https://data.exiledata.dev/current.json) |
 
@@ -41,13 +42,9 @@ A notice at the top of this page says which patch is waiting and why. `status.js
 ## What each patch contains
 
 - **Game files.** The JSON exported from the game client, one file per kind of data. See [Data sources](./sources.md). Their fields follow the game files and can change between patches. The [File map](./file-map.md) shows which fields join the files.
-- **`normalized/`.** ExileData records in the [record format](./schema.md). Today that is `base_items.json`, the same records `GET /v1/{game}/bases` serves.
+- **`normalized/`.** ExileData records in the [record format](./schema.md). Today that is `base_items.json`.
 - **`pob_tree/`.** Path of Building's passive tree data, laid out like PoB's `src/TreeData`. Each tree has its own folder, named as in PoB, such as `0_5`, `3_29` or `3_29_ruthless`. Each holds `tree.lua` and the tree images.
 - **`manifest.json`.** Every file with its size and SHA-256 checksum, and each JSON file's record count. Use it to check a download or skip files you already have.
 - **The zips.** Every minified JSON file of the patch in one archive, and each PoB tree in an archive of its own. A tree archive holds one folder, such as `0_5/`, so it unpacks straight into `src/TreeData`.
 
 Each JSON file comes twice: `name.json` is indented for reading, and `name.min.json` is the same data minified. Files in `pob_tree/` come once, in the form PoB reads. Item, skill and buff icons from the game files are not published yet.
-
-## Files or the API
-
-Download files when you want a whole patch, for example to bundle it with your tool or load it into your own database. Use the [API](/api) when you want a few records at a time, filtered and paged for you. The API needs a key and has a rate limit. The files need neither.

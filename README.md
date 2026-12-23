@@ -1,11 +1,10 @@
 # ExileData
 
-Path of Exile 1 and 2 game data for tool developers. Each game patch becomes one dataset of
-normalized records, served over an HTTP API and published as JSON downloads.
+Path of Exile 1 and 2 game data for tool developers. Each game patch is exported to JSON files and
+published as free downloads.
 
 - Landing page: https://exiledata.dev
 - Docs: https://docs.exiledata.dev
-- API: https://api.exiledata.dev
 - Downloads: https://data.exiledata.dev
 
 ExileData is an independent community project. It is not affiliated with or endorsed by Grinding
@@ -15,15 +14,12 @@ Gear Games, and it is not an official source of Path of Exile data.
 
 Early, but live:
 
-- Base items for both games are ingested from GGPK extracts and published to R2, one dataset per
-  game patch.
-- `GET /v1/{game}/bases` and `GET /v1/versions` serve them. `items`, `mods`, `gems` and `skills`
-  return `501 Not Implemented`.
-- Every `/v1` route needs an API key. Each key has its own rate limit and hourly usage counts.
-  Keys are managed in the admin dashboard at `/admin` or with the CLI's `keys` commands.
-- Every exported game file of each patch, the normalized records and Path of Building's passive
-  tree data can be downloaded without a key from data.exiledata.dev. The docs have a
+- Every exported game file of each patch, normalized base items and Path of Building's passive tree
+  data can be downloaded without a key. The docs have a
   [file browser](https://docs.exiledata.dev/downloads) for them.
+- [What changed](https://docs.exiledata.dev/changes) compares each patch with the one before it.
+- [`/v1/patches` and `/v1/changes/{game}`](https://docs.exiledata.dev/endpoints) tell tools the
+  current patches and the files that changed.
 - A scheduled workflow exports and publishes each new patch. See
   [Keeping up with patches](#keeping-up-with-patches).
 
@@ -39,29 +35,24 @@ flowchart LR
     end
     Extract --> Source
     Dataset --> Storage[(Dataset storage: R2)]
-    Storage --> API[apps/api]
     Storage --> Downloads[apps/data]
-    Postgres[(PostgreSQL: keys, usage)] --- API
+    Downloads --> Docs[apps/docs]
 ```
 
 ```
 apps/
-  api/       HTTP API (Fastify): /v1 routes, the admin API and the dashboard at /admin
   web/       landing page (static files, no build step)
-  docs/      documentation site: markdown pages plus an API reference built from openapi.json
-  data/      download server for data.exiledata.dev (a Cloudflare Worker over R2)
+  docs/      documentation site, with the file browser and the patch comparison
+  data/      download server and endpoints at data.exiledata.dev (a Cloudflare Worker over R2)
 packages/
   schema/    the record format every dataset follows; its README explains the field groups
-  types/     re-exports the schema, plus API and admin wire types
-  storage/   dataset storage drivers (local filesystem, R2), shared by the CLI and the API
-  cli/       operations CLI: ingest, publish, update, migrate, manage keys
+  storage/   dataset storage drivers (local filesystem, R2), used by the CLI
+  cli/       operations CLI: ingest, publish, compare, update
 ingestion/
   common/    pipeline interfaces, the stage runner and the GGPK extract stage
   poe1/      binds the extract stage for PoE 1
   poe2/      binds the extract stage for PoE 2
-migrations/  PostgreSQL migrations (application state only)
-docker/      local PostgreSQL and the API image
-tests/       all tests; database tests run on in-process Postgres (PGlite)
+tests/       all tests
 ```
 
 Both games' extracts share one format, so the extract stage lives in `ingestion/common` and each
@@ -69,16 +60,16 @@ game package binds it. Game-specific handling goes in the game package when the 
 
 ## Datasets
 
-Generated datasets are never committed. Git holds code, schema, migrations and tests.
+Generated datasets are never committed. Git holds code, schema and tests.
 
-There is one dataset per game patch, stored as `{game}/{gameVersion}/dataset.json`, for example
+A dataset holds a patch's normalized records. It is private: publishing copies the records into the
+downloads. There is one per game patch, stored as `{game}/{gameVersion}/dataset.json`, for example
 `poe2/0.5.5.4/dataset.json`. The patch comes from the extract's `version.txt`. Each dataset
 records its `game`, `gameVersion`, `generatedAt`, `schemaVersion` and sources (`DatasetMetadata`
 in `packages/schema`).
 
 Re-ingesting a patch replaces its dataset (`exiledata ingest --overwrite`), and `generatedAt`
-tells the builds apart. The API sees a replaced dataset through the storage ETag within a minute,
-without a restart. "Latest" is the highest patch, compared numerically, with one exception: PoE
+tells the builds apart. "Latest" is the highest patch, compared numerically, with one exception: PoE
 2's old 4.x patches sort before its 0.x ones (`compareGameVersions` in `packages/storage`).
 
 Storage has two drivers, chosen by `DATASET_STORAGE_DRIVER` in `.env`: the local filesystem for
@@ -97,52 +88,18 @@ downloads/{game}/{gameVersion}/...   every exported file, normalized/ and pob_tr
 ```
 
 `exiledata downloads publish` writes them and `apps/data` serves them. The download server reads
-nothing outside `downloads/`, so the API's datasets stay private.
-
-## Database
-
-PostgreSQL holds application state only: API clients, API keys and hourly usage counts. Game data
-stays in the versioned datasets, so a dataset rebuild never touches the database.
-
-`pnpm exiledata db migrate` applies pending migrations. It records them in `schema_migrations`
-and skips them on the next run.
-
-## Authentication
-
-Every `/v1` route needs an API key, sent as `x-api-key: exd_...` or
-`Authorization: Bearer exd_...`. `/health`, `/status` and `/admin` stay open. There is no billing.
-
-- Keys are stored as an HMAC-SHA256 under `API_KEY_SECRET`, plus a short display prefix. The full
-  key is shown once, when it is issued.
-- Rate limits are per key, per minute, held in memory. A second API replica would need a shared
-  counter.
-- Usage is counted per key per hour in `api_key_usage_hourly`. Counts are written every 10
-  seconds and on shutdown.
-- Admin routes under `/admin/api` take `ADMIN_TOKEN` as a bearer token and answer 503 while it is
-  unset. The dashboard at `/admin` and the CLI both use them:
-
-```sh
-pnpm exiledata keys create --client poe-overlay --rate-limit 300
-pnpm exiledata keys list
-pnpm exiledata keys limit <key-id> 600
-pnpm exiledata keys revoke <key-id>
-```
-
-The CLI talks to `https://api.exiledata.dev` unless `EXILEDATA_API_URL` or `--api-url` names
-another API.
+nothing outside `downloads/`, so the datasets stay private.
 
 ## Deployment
 
-| Workload                | Target                             | How                                         |
-| ----------------------- | ---------------------------------- | ------------------------------------------- |
-| `apps/web`, `apps/docs` | Cloudflare Workers (static assets) | `.github/workflows/deploy.yml`              |
-| `apps/data`             | Cloudflare Worker with R2 binding  | `.github/workflows/deploy.yml`              |
-| Datasets and downloads  | Cloudflare R2                      | `exiledata ingest`, `downloads publish`     |
-| `apps/api`, PostgreSQL  | A dedicated server                 | `docker/api.Dockerfile`; long-running state |
+| Workload                | Target                             | How                                     |
+| ----------------------- | ---------------------------------- | --------------------------------------- |
+| `apps/web`, `apps/docs` | Cloudflare Workers (static assets) | `.github/workflows/deploy.yml`          |
+| `apps/data`             | Cloudflare Worker with R2 binding  | `.github/workflows/deploy.yml`          |
+| Datasets and downloads  | Cloudflare R2                      | `exiledata ingest`, `downloads publish` |
 
-The deploy workflow runs on pushes to `main` that change `apps/web/`, `apps/docs/`, `apps/data/`
-or `apps/api/openapi.json`. It builds the docs first (`pnpm --filter @exiledata/docs build`
-writes `dist/site`).
+The deploy workflow runs on pushes to `main` that change `apps/web/`, `apps/docs/` or
+`apps/data/`. It builds the docs first (`pnpm --filter @exiledata/docs build` writes `dist/site`).
 
 To deploy by hand, run `pnpm deploy` in the app's directory. It runs `wrangler deploy` and needs
 `wrangler login`, or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment.
@@ -155,29 +112,20 @@ The workflows need these repository secrets:
 
 ## Development
 
-Needs Node 22.13 or later, [pnpm](https://pnpm.io/) and Docker.
+Needs Node 22.13 or later and [pnpm](https://pnpm.io/).
 
 ```sh
 pnpm install
-cp .env.example .env                                # then set API_KEY_SECRET and ADMIN_TOKEN
-docker compose -f docker/docker-compose.yml up -d   # PostgreSQL
-pnpm build                                          # the CLI runs against built packages
-pnpm exiledata db migrate
+cp .env.example .env
+pnpm build             # the CLI runs against built packages
 ```
 
-| Task                        | Command                                       |
-| --------------------------- | --------------------------------------------- |
-| Run the tests               | `pnpm test`                                   |
-| Lint and typecheck          | `pnpm lint` and `pnpm typecheck`              |
-| Run the API on port 3000    | `pnpm dev:api`                                |
-| Run the landing page (4000) | `pnpm --filter @exiledata/web dev`            |
-| Run the docs (4100)         | `pnpm --filter @exiledata/docs dev`           |
-| Regenerate the OpenAPI file | `pnpm openapi` (writes apps/api/openapi.json) |
-
-Tests need no running database. They apply the real migrations to PGlite in-process.
-
-Route schemas in `apps/api` are the source of the OpenAPI document. After changing a public
-route, run `pnpm openapi`. A test fails while the committed copy is stale.
+| Task                        | Command                             |
+| --------------------------- | ----------------------------------- |
+| Run the tests               | `pnpm test`                         |
+| Lint and typecheck          | `pnpm lint` and `pnpm typecheck`    |
+| Run the landing page (4000) | `pnpm --filter @exiledata/web dev`  |
+| Run the docs (4100)         | `pnpm --filter @exiledata/docs dev` |
 
 ### Ingest and publish a patch
 

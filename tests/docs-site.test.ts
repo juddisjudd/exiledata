@@ -1,11 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { LANDING_OG_IMAGE, buildSite, landingCard, loadShell } from "../apps/docs/src/site.js";
 import { NAV } from "../apps/docs/src/nav.js";
-import { ERROR_CODES, formatJson } from "../apps/docs/src/api-reference.js";
 import { renderCodeBlock } from "../apps/docs/src/markdown.js";
 import { OG_HEIGHT, OG_WIDTH, cardDescription } from "../apps/docs/src/og.js";
 
@@ -13,15 +12,6 @@ import { OG_HEIGHT, OG_WIDTH, cardDescription } from "../apps/docs/src/og.js";
 function pngSize(png: Buffer): [number, number] {
   expect(png.subarray(1, 4).toString()).toBe("PNG");
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
-}
-
-const apiSrc = new URL("../apps/api/src/", import.meta.url);
-
-async function sourceFiles(dir: URL): Promise<string[]> {
-  const entries = await readdir(dir, { withFileTypes: true, recursive: true });
-  return entries
-    .filter((e) => e.isFile() && e.name.endsWith(".ts"))
-    .map((e) => path.join(e.parentPath, e.name));
 }
 
 describe("docs site", () => {
@@ -45,7 +35,7 @@ describe("docs site", () => {
     for (const asset of [
       "base.css",
       "docs.css",
-      "openapi.json",
+      "_redirects",
       "assets/fonts/geist-latin-wght-normal.woff2",
       "assets/fonts/geist-mono-latin-wght-normal.woff2",
       "file-map.js",
@@ -84,19 +74,19 @@ describe("docs site", () => {
     expect(broken).toEqual([]);
   });
 
-  it("documents every path in the OpenAPI document", async () => {
-    const spec = JSON.parse(await readFile(path.join(out, "openapi.json"), "utf8"));
-    const api = pages.get("api.html")!;
-
-    for (const route of Object.keys(spec.paths)) expect(api, route).toContain(`>${route}</code>`);
-    for (const schema of Object.keys(spec.components.schemas)) {
-      expect(api, schema).toContain(`id="schema-${schema.toLowerCase()}"`);
+  it("redirects removed pages to pages that exist", async () => {
+    const lines = (await readFile(path.join(out, "_redirects"), "utf8")).trim().split("\n");
+    expect(lines).toContain("/api /endpoints 301");
+    for (const line of lines) {
+      const [from = "", to = ""] = line.split(" ");
+      expect(pages.has(`${from.slice(1)}.html`), from).toBe(false);
+      expect(pages.has(`${to.slice(1)}.html`), to).toBe(true);
     }
   });
 
   it("marks the current page in the sidebar", () => {
-    expect(pages.get("authentication.html")).toMatch(
-      /<a href="\/authentication" class="active" aria-current="page">/
+    expect(pages.get("endpoints.html")).toMatch(
+      /<a href="\/endpoints" class="active" aria-current="page">/
     );
   });
 
@@ -198,13 +188,13 @@ describe("header and footer shared by exiledata.dev and the docs", () => {
     }
   });
 
-  it("marks API, Downloads and Changelog on their pages and Docs everywhere else", async () => {
+  it("marks Downloads, What changed and Changelog on their pages and Docs everywhere else", async () => {
     const current = async (file: string) =>
       /<a class="[^"]*" href="([^"]*)" aria-current="true">/.exec(
         await readFile(path.join(out, file), "utf8")
       )?.[1];
 
-    expect(await current("api.html")).toBe("/api");
+    expect(await current("changes.html")).toBe("/changes");
     expect(await current("changelog.html")).toBe("/changelog");
     expect(await current("downloads.html")).toBe("/downloads");
     expect(await current("schema.html")).toBe("/");
@@ -227,19 +217,6 @@ describe("header and footer shared by exiledata.dev and the docs", () => {
   });
 });
 
-describe("error code table", () => {
-  it("lists exactly the codes the public API can send", async () => {
-    const sent = new Set<string>();
-    for (const file of await sourceFiles(apiSrc)) {
-      if (file.endsWith(path.join("routes", "admin.ts"))) continue;
-      const source = await readFile(file, "utf8");
-      for (const [, code] of source.matchAll(/error: "([a-z_]+)"/g)) sent.add(code!);
-    }
-
-    expect([...sent].sort()).toEqual(ERROR_CODES.map(([code]) => code).sort());
-  });
-});
-
 describe("docs rendering helpers", () => {
   it("escapes HTML inside code blocks", () => {
     const html = renderCodeBlock('{ "name": "<script>alert(1)</script>" }', "json");
@@ -253,10 +230,5 @@ describe("docs rendering helpers", () => {
       "One short sentence. Another one."
     );
     expect(cardDescription("word ".repeat(40), 20)).toBe("word word word word…");
-  });
-
-  it("keeps short JSON values on one line and breaks long ones", () => {
-    expect(formatJson({ games: ["poe1", "poe2"] })).toBe('{ "games": ["poe1", "poe2"] }');
-    expect(formatJson({ a: "x".repeat(80) })).toBe(`{\n  "a": "${"x".repeat(80)}"\n}`);
   });
 });

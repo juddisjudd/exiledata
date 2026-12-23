@@ -320,7 +320,7 @@
         },
         "normalized/base_items": {
           "id": "normalized/base_items",
-          "description": "Base items as ExileData records: the data GET /v1/{game}/bases serves.",
+          "description": "Base items in the documented record format.",
           "shape": "array",
           "sample": "Metadata/Items/Currency/CurrencyWeaponQuality",
           "count": 5075,
@@ -2267,7 +2267,7 @@
         },
         "normalized/base_items": {
           "id": "normalized/base_items",
-          "description": "Base items as ExileData records: the data GET /v1/{game}/bases serves.",
+          "description": "Base items in the documented record format.",
           "shape": "array",
           "sample": "Metadata/Items/Currency/CurrencyWeaponQuality",
           "count": 5248,

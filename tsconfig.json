@@ -8,9 +8,6 @@
       "path": "packages/storage"
     },
     {
-      "path": "packages/types"
-    },
-    {
       "path": "packages/cli"
     },
     {
@@ -21,9 +18,6 @@
     },
     {
       "path": "ingestion/poe2"
-    },
-    {
-      "path": "apps/api"
     },
     {
       "path": "apps/web"

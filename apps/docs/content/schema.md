@@ -1,6 +1,6 @@
 # Record format
 
-Every record has the same outer shape. Top-level fields are the stable contract. Everything else from the game files sits in `ext`.
+The records in `normalized/` have the same outer shape for both games. Top-level fields are the stable contract. Everything else from the game files sits in `ext`. The other files keep the game's own layout.
 
 ## Common fields
 
@@ -24,13 +24,13 @@ When an `ext` field proves useful and stable, a later schema version moves it to
 
 ## Base items
 
-A base item is the template for an item type before any modifiers, such as Crimson Amulet or Iron Ring. Read them with `GET /v1/{game}/bases`.
+A base item is the template for an item type before any modifiers, such as Crimson Amulet or Iron Ring. Download them as `normalized/base_items.json`.
 
-| Field       | Meaning                                                                |
-| ----------- | ---------------------------------------------------------------------- |
-| `id`        | The game's metadata path, e.g. `Metadata/Items/Amulets/FourAmulet1`.   |
-| `name`      | Display name, e.g. `Crimson Amulet`.                                   |
-| `itemClass` | The game's item class, e.g. `Amulet`. Filter on it with `?itemClass=`. |
+| Field       | Meaning                                                              |
+| ----------- | -------------------------------------------------------------------- |
+| `id`        | The game's metadata path, e.g. `Metadata/Items/Amulets/FourAmulet1`. |
+| `name`      | Display name, e.g. `Crimson Amulet`.                                 |
+| `itemClass` | The game's item class, e.g. `Amulet`.                                |
 
 Fields usually present in `ext` for base items:
 
@@ -52,5 +52,3 @@ Game-specific fields also appear, for example `skills_granted` on Path of Exile 
 ## What is left out
 
 ExileData leaves out the game files' internal placeholder entries with no name, such as `RandomFossilOutcome*`. They are not real items. There are about 420 per game.
-
-The full field list for every shape is in the [API reference](/api#schemas).

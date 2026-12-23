@@ -8,8 +8,7 @@ HTML in `dist/site`, which Cloudflare serves as static assets. There is no Worke
 - `content/*.md`: the written pages. The first `# heading` is the page title, and `##`
   headings appear under the page in the sidebar. Link between pages as `./page.md`.
 - `src/nav.ts`: page order and sidebar groups. A page missing from it fails the build.
-- `apps/api/openapi.json`: the API reference page (`/api`) is generated from it, and it is
-  published at `/openapi.json`. Regenerate it with `pnpm openapi` after changing API routes.
+  `REDIRECTS` in the same file sends the addresses of removed pages to the pages that replaced them.
 - `apps/web/public/index.html`: the header and footer are copied from it, so they match the
   landing page exactly. The docs mark the current section in the header.
 - `apps/web/public/base.css` and `apps/web/public/assets/fonts/`: shared with the landing page,
@@ -53,8 +52,8 @@ pnpm --filter @exiledata/docs dev     # build, serve on http://localhost:4100, r
 pnpm --filter @exiledata/docs build   # write dist/site
 ```
 
-`tests/docs-site.test.ts` builds the site and fails on broken internal links or anchors, on an
-API path missing from the reference, and on error codes that differ from what the API sends.
+`tests/docs-site.test.ts` builds the site and fails on broken internal links or anchors, and on
+a redirect that leads nowhere.
 
-Deploys run from `.github/workflows/deploy.yml` on pushes to `main` that touch `apps/docs/`,
-`apps/web/` or `apps/api/openapi.json`.
+Deploys run from `.github/workflows/deploy.yml` on pushes to `main` that touch `apps/docs/` or
+`apps/web/`.

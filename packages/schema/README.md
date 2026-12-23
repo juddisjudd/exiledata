@@ -1,6 +1,6 @@
 # @exiledata/schema
 
-The record format that every dataset, API response and download follows. Ingestion maps the game
+The record format that every dataset and the files in `normalized/` follow. Ingestion maps the game
 files into it, so the format stays the same when an extractor or the game files change shape.
 
 ## Field groups

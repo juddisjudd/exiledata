@@ -1,4 +1,4 @@
-/** Serves only `downloads/`, so the API's private datasets in the same bucket stay unreachable. */
+/** Serves only `downloads/`, so the private datasets in the same bucket stay unreachable. */
 export interface Env {
   DATA: R2Bucket;
 }
@@ -15,7 +15,39 @@ const CORS: Record<string, string> = {
 };
 
 interface DownloadIndex {
-  games: Record<string, { latest: string } | undefined>;
+  games: Record<
+    string,
+    { latest: string; versions?: Array<{ gameVersion: string; generatedAt: string }> } | undefined
+  >;
+}
+
+interface CurrentPatch {
+  checkedAt: string;
+  games: Record<string, string | undefined>;
+}
+
+interface ChangesIndex {
+  games: Record<string, Array<{ to: string }> | undefined>;
+}
+
+interface PatchChanges {
+  game: string;
+  from: string;
+  to: string;
+  generatedAt: string;
+  toolsChanged: boolean | null;
+  added: number;
+  removed: number;
+  changed: number;
+  files: Array<{
+    path: string;
+    status: "added" | "removed" | "changed";
+    added: number;
+    removed: number;
+    changed: number;
+    description?: string;
+    details: string;
+  }>;
 }
 
 let indexCache: { expires: number; index: DownloadIndex } | undefined;
@@ -35,6 +67,21 @@ function json(status: number, error: string, message: string): Response {
 const notFound = () =>
   json(404, "not_found", "No such file. See https://data.exiledata.dev/index.json.");
 
+function answer(body: unknown): Response {
+  return new Response(JSON.stringify(body, null, 2) + "\n", {
+    headers: {
+      ...CORS,
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "public, max-age=60"
+    }
+  });
+}
+
+async function readObject<T>(env: Env, key: string): Promise<T | undefined> {
+  const object = await env.DATA.get(`${PREFIX}/${key}`);
+  return object ? await object.json<T>() : undefined;
+}
+
 function redirect(location: string, cacheControl = "public, max-age=300"): Response {
   return new Response(null, {
     status: 302,
@@ -49,6 +96,67 @@ async function readIndex(env: Env, now: number): Promise<DownloadIndex | undefin
   const index = (await object.json()) as DownloadIndex;
   indexCache = { expires: now + INDEX_TTL_MS, index };
   return index;
+}
+
+async function patches(env: Env, now: number): Promise<Response> {
+  const [index, current] = await Promise.all([
+    readIndex(env, now),
+    readObject<CurrentPatch>(env, "current.json")
+  ]);
+  const games = [...GAMES].map((game) => {
+    const live = current?.games[game] ?? null;
+    const entry = index?.games[game];
+    const published = entry?.latest ?? null;
+    const build = entry?.versions?.find((v) => v.gameVersion === published);
+    return [
+      game,
+      {
+        live,
+        published,
+        publishedAt: build?.generatedAt ?? null,
+        upToDate: live === null ? null : live === published
+      }
+    ];
+  });
+  return answer({ checkedAt: current?.checkedAt ?? null, games: Object.fromEntries(games) });
+}
+
+async function changes(env: Env, now: number, url: URL, game: string): Promise<Response> {
+  if (!GAMES.has(game)) return json(404, "unknown_game", "The game is poe1 or poe2.");
+  const compared = (await readObject<ChangesIndex>(env, "changes/index.json"))?.games[game] ?? [];
+  const patch = url.searchParams.get("patch") ?? compared[0]?.to;
+  const result = compared.some((entry) => entry.to === patch)
+    ? await readObject<PatchChanges>(env, `changes/${game}/${patch}/changes.json`)
+    : undefined;
+  if (!result) {
+    const list = `${url.origin}/changes/index.json`;
+    return json(404, "unknown_patch", `No changes are recorded for that patch. See ${list}.`);
+  }
+
+  const kept = (await readIndex(env, now))?.games[game]?.versions ?? [];
+  const isKept = kept.some((v) => v.gameVersion === result.to);
+  const address = (...path: string[]) =>
+    `${url.origin}/${path.join("/").split("/").map(encodeURIComponent).join("/")}`;
+  return answer({
+    game: result.game,
+    from: result.from,
+    to: result.to,
+    comparedAt: result.generatedAt,
+    toolsChanged: result.toolsChanged,
+    added: result.added,
+    removed: result.removed,
+    changed: result.changed,
+    files: result.files.map(({ path, status, added, removed, changed, description, details }) => ({
+      path,
+      status,
+      added,
+      removed,
+      changed,
+      description,
+      download: isKept && status !== "removed" ? address(game, result.to, path) : null,
+      details: address("changes", game, result.to, details)
+    }))
+  });
 }
 
 function attachment(name: string): string {
@@ -129,6 +237,13 @@ export async function handle(request: Request, env: Env, now = Date.now()): Prom
     return serve(request, env, `${PREFIX}/${segments[0]}`, undefined, download);
   }
 
+  if (segments[0] === "v1") {
+    if (segments.length === 2 && segments[1] === "patches") return patches(env, now);
+    if (segments.length === 3 && segments[1] === "changes") {
+      return changes(env, now, url, segments[2]!);
+    }
+    return json(404, "not_found", "No such endpoint. See https://docs.exiledata.dev/endpoints.");
+  }
   if (segments[0] === "changes" && segments.length > 1) {
     return serve(request, env, `${PREFIX}/${segments.join("/")}`, undefined, download);
   }

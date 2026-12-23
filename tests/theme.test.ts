@@ -7,7 +7,6 @@ import { buildSite } from "../apps/docs/src/site.js";
 import { NAV } from "../apps/docs/src/nav.js";
 
 const web = new URL("../apps/web/public/", import.meta.url);
-const adminPage = new URL("../apps/api/public/admin.html", import.meta.url);
 
 /** The dark palette the sites shipped with; the theme work must not change it. */
 const DARK = {
@@ -49,34 +48,21 @@ const contrast = (a: string, b: string) => {
 
 describe("themes", () => {
   let base: string;
-  let admin: string;
 
   beforeAll(async () => {
     base = await readFile(new URL("base.css", web), "utf8");
-    admin = await readFile(adminPage, "utf8");
   });
 
   it("defaults to the system theme and lets data-theme force either one", () => {
-    for (const css of [base, admin]) {
-      expect(css).toMatch(/:root\s*{\s*color-scheme: light dark;/);
-      expect(css).toMatch(/:root\[data-theme="light"\]\s*{\s*color-scheme: light;/);
-      expect(css).toMatch(/:root\[data-theme="dark"\]\s*{\s*color-scheme: dark;/);
-      expect(css).not.toContain("@media (prefers-color-scheme");
-    }
+    expect(base).toMatch(/:root\s*{\s*color-scheme: light dark;/);
+    expect(base).toMatch(/:root\[data-theme="light"\]\s*{\s*color-scheme: light;/);
+    expect(base).toMatch(/:root\[data-theme="dark"\]\s*{\s*color-scheme: dark;/);
+    expect(base).not.toContain("@media (prefers-color-scheme");
   });
 
   it("keeps the dark palette exactly as it was", () => {
-    for (const css of [base, admin]) {
-      const t = tokens(css);
-      for (const [name, value] of Object.entries(DARK)) expect(t.get(name)?.dark, name).toBe(value);
-    }
-  });
-
-  it("gives the site and the admin panel the same colors", () => {
-    const site = tokens(base);
-    for (const [name, pair] of tokens(admin)) {
-      if (site.has(name)) expect(pair, name).toEqual(site.get(name));
-    }
+    const t = tokens(base);
+    for (const [name, value] of Object.entries(DARK)) expect(t.get(name)?.dark, name).toBe(value);
   });
 
   it("raises light surfaces above the page instead of mirroring the dark steps", () => {
@@ -97,11 +83,6 @@ describe("themes", () => {
       expect(contrast(t.get("fg-2")!.light, t.get(surface)!.light)).toBeGreaterThan(4.5);
     }
   });
-
-  it("draws the admin usage grid in blue on light and white on dark", () => {
-    expect(tokens(admin).get("heat")).toEqual({ light: "#3558d6", dark: "#f2f2f4" });
-    expect(admin).toContain('"color-mix(in oklab, var(--heat) "');
-  });
 });
 
 describe("theme switch wiring", () => {
@@ -117,7 +98,6 @@ describe("theme switch wiring", () => {
     for (const file of [...NAV.map((p) => `${p.slug}.html`), "404.html"]) {
       pages.set(`docs/${file}`, await readFile(path.join(out, file), "utf8"));
     }
-    pages.set("admin", await readFile(adminPage, "utf8"));
   });
 
   afterAll(async () => {
@@ -145,17 +125,13 @@ describe("theme switch wiring", () => {
   it("ships theme.js with the landing page and the docs", () => {
     expect(existsSync(path.join(out, "theme.js"))).toBe(true);
     for (const [name, html] of pages) {
-      if (name !== "admin") expect(html, name).toContain('<script src="/theme.js" defer></script>');
+      expect(html, name).toContain('<script src="/theme.js" defer></script>');
     }
   });
 
   it("stores the choice in one cookie shared across exiledata.dev subdomains", async () => {
     const script = await readFile(new URL("theme.js", web), "utf8");
-    const admin = pages.get("admin")!;
-
-    for (const source of [script, admin]) {
-      expect(source).toContain("exiledata_theme");
-      expect(source).toContain("Domain=exiledata.dev");
-    }
+    expect(script).toContain("exiledata_theme");
+    expect(script).toContain("Domain=exiledata.dev");
   });
 });

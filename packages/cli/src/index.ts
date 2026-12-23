@@ -8,8 +8,6 @@ import { parseGames } from "./games.js";
 import { patchVersion } from "./patch.js";
 import { publishCurrentPatch } from "./current.js";
 import { update } from "./update.js";
-import { runMigrations } from "./db.js";
-import { createKey, listKeys, revokeKey, setRateLimit } from "./keys.js";
 
 const program = new Command();
 
@@ -103,49 +101,6 @@ program
   .action(async (games: string[], options) => {
     await update({ ...options, games });
   });
-
-program
-  .command("db")
-  .description("Database operations")
-  .command("migrate")
-  .description("Apply pending migrations from migrations/ to DATABASE_URL")
-  .option("--dir <path>", "migrations directory", "migrations")
-  .option("--baseline <file>", "mark migrations up to this file as applied without running them")
-  .action(runMigrations);
-
-const keys = program
-  .command("keys")
-  .description("Manage API keys through the admin API (needs ADMIN_TOKEN)")
-  .option(
-    "--api-url <url>",
-    "API base URL (default: EXILEDATA_API_URL or https://api.exiledata.dev)"
-  );
-
-keys
-  .command("list")
-  .description("List keys with recent usage")
-  .action((_options, command: Command) => listKeys(command.optsWithGlobals()));
-
-keys
-  .command("create")
-  .description("Issue a key, creating the client if needed")
-  .requiredOption("--client <name>", "who the key is for")
-  .option("--rate-limit <n>", "requests per minute (default: server default)")
-  .action((_options, command: Command) => createKey(command.optsWithGlobals()));
-
-keys
-  .command("revoke <id>")
-  .description("Revoke a key")
-  .action((id: string, _options, command: Command) =>
-    revokeKey({ ...command.optsWithGlobals(), id })
-  );
-
-keys
-  .command("limit <id> <requestsPerMinute>")
-  .description("Change a key's rate limit")
-  .action((id: string, limit: string, _options, command: Command) =>
-    setRateLimit({ ...command.optsWithGlobals(), id, limit })
-  );
 
 program.parseAsync().catch((error: Error) => {
   console.error(error.message);

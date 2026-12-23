@@ -1,75 +1,47 @@
 # ExileData documentation
 
-ExileData serves Path of Exile 1 and 2 game data as normalized JSON records, one dataset per patch. Query it through the API with a key, or [download](./downloads.md) whole patches without one.
+ExileData exports Path of Exile 1 and 2 game data to JSON files, one set per patch. They are free to [download](./downloads.md), without a key.
 
-> ExileData is in preview. The API can change between releases. The [changelog](./changelog.md) lists every change.
+> ExileData is in preview. File layouts can change between patches. The [changelog](./changelog.md) lists every change ExileData makes.
 
 ## Quick start
 
-### 1. Get an API key
+### 1. Download a file
 
-Every request under `/v1` needs a key. During the preview, ask [@juddisjudd](https://github.com/juddisjudd) for one.
-
-Keep the key out of client-side code and public repositories. The examples read it from an environment variable:
+Get every item class of the newest Path of Exile 2 patch:
 
 ```sh
-$ export EXILEDATA_KEY="exd_..."
-```
-
-### 2. Make a request
-
-Ask for the first amulet base in the latest Path of Exile 2 patch:
-
-```sh
-$ curl -H "x-api-key: $EXILEDATA_KEY" \
-    "https://api.exiledata.dev/v1/poe2/bases?itemClass=Amulet&limit=1"
+$ curl -L "https://data.exiledata.dev/poe2/latest/item_classes.json"
 ```
 
 ```json
 {
-  "data": [
-    {
-      "id": "Metadata/Items/Amulets/FourAmulet1",
-      "name": "Crimson Amulet",
-      "itemClass": "Amulet",
-      "version": { "schemaVersion": "0.2.0", "game": "poe2", "gameVersion": "0.5.5.4" },
-      "source": [ … ],
-      "ext": { "drop_level": 1, "implicit_text": ["(2-4) Life Regeneration per second"], … }
-    }
-  ],
-  "meta": { "game": "poe2", "gameVersion": "0.5.5.4", "total": 25 }
+  "LifeFlask": { "category": "[Flask]", "category_id": "Flask", "name": "Life Flasks" },
+  "ManaFlask": { "category": "[Flask]", "category_id": "Flask", "name": "Mana Flasks" },
+  …
 }
 ```
 
-### 3. Pin the patch
+`latest` redirects to the newest patch, so tell your client to follow redirects. [Downloads](./downloads.md) lists every file.
 
-To keep the data fixed, send `?version=` with the patch you tested against:
+### 2. Keep your copy
+
+Save the file with your tool or on your own server. A file at a patch address never changes, so there is no reason to download it twice.
+
+### 3. Watch for a new patch
 
 ```sh
-$ curl -H "x-api-key: $EXILEDATA_KEY" \
-    "https://api.exiledata.dev/v1/poe2/bases?version=0.5.5.4&itemClass=Amulet"
+$ curl "https://data.exiledata.dev/v1/patches"
 ```
 
-Without it, you get the newest patch, and the data changes when a new patch ships. `meta.gameVersion` names the patch that answered.
-
-[Datasets and versions](./datasets.md) explains how patches are published and replaced.
+When `published` differs from the patch you have, download again. [Endpoints](./endpoints.md) also tells you which files changed.
 
 ## What is available
 
-| Data                      | Endpoint                           | Status                            |
-| ------------------------- | ---------------------------------- | --------------------------------- |
-| Base items                | `GET /v1/{game}/bases`             | Available for both games          |
-| Items, mods, gems, skills | `GET /v1/{game}/items` and similar | Planned. These return `501` today |
-| Every exported game file  | [Downloads](./downloads.md)        | Available for both games, no key  |
-| Path of Building trees    | [Downloads](./downloads.md)        | Available for both games, no key  |
-
-`{game}` is `poe1` or `poe2`. `GET /v1/versions` lists every published patch.
-
-## Where to go next
-
-- [Authentication](./authentication.md): sending the key, rate limits, error codes.
-- [Record format](./schema.md): what each field means and which fields are stable.
-- [API reference](/api): every endpoint and parameter.
-- [Downloads](./downloads.md): every file of a patch as JSON, without a key.
-
-There is no published SDK yet. The [OpenAPI document](/openapi.json) works with client generators, Postman and Insomnia.
+| Data                             | Where                        |
+| -------------------------------- | ---------------------------- |
+| Every exported game file         | [Downloads](./downloads.md)  |
+| Path of Building trees           | [Downloads](./downloads.md)  |
+| Changes between patches          | [What changed](./changes.md) |
+| Current patch and changed files  | [Endpoints](./endpoints.md)  |
+| How the files link to each other | [File map](./file-map.md)    |

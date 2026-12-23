@@ -1,10 +1,16 @@
 # Changelog
 
-Changes to the API, the record format and the published datasets, newest first.
+Changes to the downloads, the endpoints and the record format, newest first.
 
 ## 2026-12-23
 
+### Breaking changes
+
+- **The data API is gone.** `api.exiledata.dev` and its keys are retired. [Download](./downloads.md) the files instead; they need no key. `normalized/base_items.json` holds the records `GET /v1/{game}/bases` served.
+
 ### Added
+
+- [Endpoints](./endpoints.md) for the current patches and the files a patch changed, without a key.
 
 - [What changed](./changes.md) shows the records each patch added, removed and changed. The same data is at `https://data.exiledata.dev/changes/index.json`, and it stays after a patch is removed.
 - `tools` in `manifest.json` names the exporter version and the dat-schema checksum behind a patch. Older patches do not have it.
@@ -13,7 +19,7 @@ Changes to the API, the record format and the published datasets, newest first.
 
 ### Breaking changes
 
-- **Only the two newest patches of each game are kept.** When a new patch is published, the oldest one is removed from the API and the downloads, and requests for it return `404`. See [Pinning](./datasets.md#pinning).
+- **Only the two newest patches of each game are kept.** When a new patch is published, the oldest one is removed from the API and the downloads, and requests for it return `404`. See [Which patches are kept](./datasets.md#which-patches-are-kept).
 
 ### Datasets
 
@@ -51,7 +57,7 @@ Changes to the API, the record format and the published datasets, newest first.
 
 ### Breaking changes
 
-- **API keys are required.** Every `/v1` request needs a key in `x-api-key` or `Authorization: Bearer`. Requests without one get `401`. See [Authentication](./authentication.md).
+- **API keys are required.** Every `/v1` request needs a key in `x-api-key` or `Authorization: Bearer`. Requests without one get `401`.
 - **Datasets are keyed by game patch.** `?version=` now takes a patch such as `4.5.5.3`, not a date-based dataset version.
 - **`meta.datasetVersion` is now `meta.gameVersion`** in list responses.
 - **Schema version 0.2.0.** Dataset metadata no longer has `datasetVersion`; `gameVersion` identifies a dataset.

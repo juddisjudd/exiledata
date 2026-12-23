@@ -56,7 +56,7 @@ async function dev(): Promise<void> {
   for (const file of [
     PATHS.docsCss,
     PATHS.baseCss,
-    PATHS.openapi,
+    PATHS.changesJs,
     PATHS.fileMapJs,
     PATHS.jsonViewerJs,
     PATHS.fileMapData

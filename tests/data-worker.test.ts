@@ -137,6 +137,107 @@ describe("data.exiledata.dev worker", () => {
     expect((await get("/changes/..%2f..%2fpoe2/4.5.5.3/dataset.json")).status).toBe(404);
   });
 
+  it("reports each game's live and published patch", async () => {
+    bucket.set("downloads/index.json", {
+      games: {
+        poe2: {
+          latest: "1.0.1",
+          versions: [
+            { gameVersion: "1.0.1", generatedAt: "2026-12-18T01:41:41.724Z" },
+            { gameVersion: "1.0.0", generatedAt: "2026-12-17T01:00:00.000Z" }
+          ]
+        }
+      }
+    });
+    bucket.set("downloads/current.json", {
+      checkedAt: "2026-12-23T21:00:00.000Z",
+      games: { poe1: "3.30.0", poe2: "1.0.1" }
+    });
+    const res = await get("/v1/patches");
+
+    expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    expect(res.headers.get("cache-control")).toBe("public, max-age=60");
+    expect(await res.json()).toEqual({
+      checkedAt: "2026-12-23T21:00:00.000Z",
+      games: {
+        poe1: { live: "3.30.0", published: null, publishedAt: null, upToDate: false },
+        poe2: {
+          live: "1.0.1",
+          published: "1.0.1",
+          publishedAt: "2026-12-18T01:41:41.724Z",
+          upToDate: true
+        }
+      }
+    });
+  });
+
+  it("does not guess whether a game is up to date before its patch server was checked", async () => {
+    expect(await (await get("/v1/patches")).json()).toMatchObject({
+      checkedAt: null,
+      games: { poe2: { live: null, published: "4.5.5.3", publishedAt: null, upToDate: null } }
+    });
+  });
+
+  it("lists the files a patch changed, with addresses that still work", async () => {
+    const totals = { added: 0, removed: 0, changed: 1 };
+    const file = (path: string, status = "changed") => ({
+      path,
+      status,
+      ...totals,
+      details: `files/${path}`,
+      bytes: 10
+    });
+    const recorded = (to: string) => ({
+      game: "poe2",
+      from: "1.0.0",
+      to,
+      generatedAt: "2026-12-18T02:00:00.000Z",
+      builds: ["a", "b"],
+      toolsChanged: null,
+      ...totals,
+      files: [file("base_items/Life Flask.json"), file("old.json", "removed")]
+    });
+    bucket.set("downloads/changes/index.json", {
+      games: { poe2: [{ to: "1.0.2" }, { to: "1.0.1" }] }
+    });
+    for (const v of ["1.0.2", "1.0.1"]) {
+      bucket.set(`downloads/changes/poe2/${v}/changes.json`, recorded(v));
+    }
+    bucket.set("downloads/index.json", {
+      games: { poe2: { latest: "1.0.2", versions: [{ gameVersion: "1.0.2", generatedAt: "" }] } }
+    });
+
+    const newest = (await (await get("/v1/changes/poe2")).json()) as {
+      files: Array<Record<string, unknown>>;
+    };
+    expect(newest).toMatchObject({ from: "1.0.0", to: "1.0.2", ...totals });
+    expect(newest).not.toHaveProperty("builds");
+    expect(newest.files.map((f) => [f.download, f.details])).toEqual([
+      [
+        "https://data.exiledata.dev/poe2/1.0.2/base_items/Life%20Flask.json",
+        "https://data.exiledata.dev/changes/poe2/1.0.2/files/base_items/Life%20Flask.json"
+      ],
+      [null, "https://data.exiledata.dev/changes/poe2/1.0.2/files/old.json"]
+    ]);
+
+    const pruned = await (await get("/v1/changes/poe2?patch=1.0.1")).json();
+    expect(pruned).toMatchObject({ to: "1.0.1", files: [{ download: null }, { download: null }] });
+  });
+
+  it("answers unknown endpoints, games and patches with a 404 that says which", async () => {
+    const error = async (path: string) => {
+      const res = await get(path);
+      expect(res.status, path).toBe(404);
+      return ((await res.json()) as { error: string }).error;
+    };
+    expect(await error("/v1")).toBe("not_found");
+    expect(await error("/v1/poe2/bases")).toBe("not_found");
+    expect(await error("/v1/changes/poe3")).toBe("unknown_game");
+    expect(await error("/v1/changes/poe2")).toBe("unknown_patch");
+    expect(await error("/v1/changes/poe2?patch=../../../poe2/4.5.5.3")).toBe("unknown_patch");
+    expect(bucket.reads.every((key) => key.startsWith("downloads/"))).toBe(true);
+  });
+
   it("serves the index", async () => {
     const res = await get("/index.json");
 

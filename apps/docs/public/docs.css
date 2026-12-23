@@ -352,52 +352,6 @@
   white-space: nowrap;
 }
 
-/* API reference */
-.prose .group {
-  margin: 48px 0 -28px;
-}
-
-.endpoint {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin: 0 0 14px;
-  padding: 8px 12px;
-  border: 1px solid var(--line-0);
-  border-radius: var(--r-2);
-  background: var(--bg-1);
-  box-shadow: 0 1px 2px var(--shadow-soft);
-}
-
-.method {
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--fg-0);
-}
-
-.prose .endpoint .path {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: var(--fs-md);
-}
-
-.auth {
-  margin-left: auto;
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--fg-2);
-}
-
-.prose .sub {
-  margin: 22px 0 8px;
-}
-
 /* Previous / next */
 .pager {
   display: grid;

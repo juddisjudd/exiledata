@@ -1,13 +1,12 @@
 import { copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderApiReference, type OpenApiDocument } from "./api-reference.js";
 import { CHANGES_PLACEHOLDER, changesBrowser } from "./changes.js";
 import { DOWNLOADS_PLACEHOLDER, downloadsBrowser } from "./downloads.js";
 import { fileMapPage } from "./file-map.js";
 import type { FileMapData } from "./file-map-data.js";
 import { escapeHtml, renderMarkdown, type Heading } from "./markdown.js";
-import { NAV, hrefFor, type NavPage } from "./nav.js";
+import { NAV, REDIRECTS, hrefFor, type NavPage } from "./nav.js";
 import { OG_HEIGHT, OG_WIDTH, loadOgFonts, renderOgImage, type OgCard } from "./og.js";
 
 const docsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -24,7 +23,6 @@ export const PATHS = {
   baseCss: path.join(docsDir, "..", "web", "public", "base.css"),
   themeJs: path.join(docsDir, "..", "web", "public", "theme.js"),
   fonts: path.join(docsDir, "..", "web", "public", "assets", "fonts"),
-  openapi: path.join(docsDir, "..", "api", "openapi.json"),
   out: path.join(docsDir, "dist", "site")
 };
 
@@ -80,7 +78,7 @@ export async function landingCard(): Promise<OgCard> {
 /** Marks the header link for the section a page belongs to. */
 function markSection(header: string, slug: string | undefined): string {
   if (!slug) return header;
-  const href = ["api", "changelog", "downloads"].includes(slug) ? `/${slug}` : "/";
+  const href = ["changelog", "changes", "downloads"].includes(slug) ? `/${slug}` : "/";
   return header.replace(`href="${href}">`, `href="${href}" aria-current="true">`);
 }
 
@@ -230,15 +228,7 @@ function layout(options: {
 `;
 }
 
-async function loadPage(
-  page: NavPage,
-  openapi: OpenApiDocument,
-  fileMap: FileMapData
-): Promise<PageContent> {
-  if (page.source === "api") {
-    const { html, headings } = renderApiReference(openapi);
-    return { page, title: page.title, html, headings };
-  }
+async function loadPage(page: NavPage, fileMap: FileMapData): Promise<PageContent> {
   const source = await readFile(path.join(PATHS.content, `${page.slug}.md`), "utf8");
   const { title, html, headings } = renderMarkdown(source);
   return {
@@ -256,13 +246,11 @@ async function loadPage(
 
 /** Renders the whole site into `outDir`, replacing what was there. Returns the pages written. */
 export async function buildSite(outDir = PATHS.out): Promise<string[]> {
-  const openapiSource = await readFile(PATHS.openapi, "utf8");
-  const openapi = JSON.parse(openapiSource) as OpenApiDocument;
   const fileMap = JSON.parse(await readFile(PATHS.fileMapData, "utf8")) as FileMapData;
   const shell = await loadShell();
 
   const contentFiles = (await readdir(PATHS.content)).filter((f) => f.endsWith(".md"));
-  const listed = new Set(NAV.filter((p) => p.source === "markdown").map((p) => `${p.slug}.md`));
+  const listed = new Set(NAV.map((p) => `${p.slug}.md`));
   const unlisted = contentFiles.filter((f) => !listed.has(f));
   if (unlisted.length) throw new Error(`Pages missing from src/nav.ts: ${unlisted.join(", ")}`);
 
@@ -275,7 +263,7 @@ export async function buildSite(outDir = PATHS.out): Promise<string[]> {
 
   const written: string[] = [];
   for (const page of NAV) {
-    const content = await loadPage(page, openapi, fileMap);
+    const content = await loadPage(page, fileMap);
     const file = `${page.slug}.html`;
     const title = page.slug === "index" ? "ExileData docs" : `${content.title} · ExileData docs`;
     const description = describe(content.html);
@@ -319,7 +307,12 @@ export async function buildSite(outDir = PATHS.out): Promise<string[]> {
 
   await card(LANDING_OG_IMAGE, await landingCard());
 
-  await writeFile(path.join(outDir, "openapi.json"), openapiSource);
+  await writeFile(
+    path.join(outDir, "_redirects"),
+    Object.entries(REDIRECTS)
+      .map(([from, to]) => `${hrefFor(from)} ${hrefFor(to)} 301\n`)
+      .join("")
+  );
   await copyFile(PATHS.baseCss, path.join(outDir, "base.css"));
   await copyFile(PATHS.themeJs, path.join(outDir, "theme.js"));
   await copyFile(PATHS.docsCss, path.join(outDir, "docs.css"));

@@ -1,6 +1,6 @@
 // Theme switch shared by exiledata.dev and docs.exiledata.dev (the docs build copies this file).
-// The choice lives in a cookie on the parent domain so it carries across the landing page, the
-// docs and the admin panel; "system" means no cookie and no data-theme attribute. A small inline
+// The choice lives in a cookie on the parent domain so it carries across the landing page and
+// the docs; "system" means no cookie and no data-theme attribute. A small inline
 // script in each page's <head> applies the cookie before first paint; this file handles clicks.
 (() => {
   const COOKIE = "exiledata_theme";

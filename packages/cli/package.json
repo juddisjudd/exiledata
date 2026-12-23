@@ -2,7 +2,7 @@
   "name": "@exiledata/cli",
   "version": "0.0.0",
   "private": true,
-  "description": "ExileData developer/data operations CLI",
+  "description": "ExileData operations CLI",
   "type": "module",
   "bin": {
     "exiledata": "./dist/index.js"
@@ -20,13 +20,10 @@
     "@exiledata/ingestion-poe2": "workspace:*",
     "@exiledata/schema": "workspace:*",
     "@exiledata/storage": "workspace:*",
-    "@exiledata/types": "workspace:*",
     "commander": "^12.1.0",
-    "fflate": "^0.8.3",
-    "pg": "^8.23.0"
+    "fflate": "^0.8.3"
   },
   "devDependencies": {
-    "@types/pg": "^8.23.1",
     "rimraf": "^6.0.1",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"

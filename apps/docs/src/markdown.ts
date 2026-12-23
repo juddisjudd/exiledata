@@ -136,8 +136,3 @@ export function renderMarkdown(source: string): RenderedMarkdown {
   const html = marked.parse(source, { async: false });
   return { title, html, headings };
 }
-
-/** Inline markdown only, for descriptions that come from the OpenAPI document. */
-export function renderInline(source: string): string {
-  return new Marked().parseInline(source, { async: false });
-}

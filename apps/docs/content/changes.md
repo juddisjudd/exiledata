@@ -15,7 +15,7 @@ If ExileData skipped a patch, its changes appear in the next published one. An u
 
 ## Files
 
-Change files are kept for good, also after the patch itself is removed from [Downloads](./downloads.md). They need no API key.
+Change files are kept for good, also after the patch itself is removed from [Downloads](./downloads.md). A tool can get the same list from [`/v1/changes/{game}`](./endpoints.md#changed-files), without looking up the patch first.
 
 | What                      | Address                                                          |
 | ------------------------- | ---------------------------------------------------------------- |

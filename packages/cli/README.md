@@ -28,7 +28,7 @@ records come from its dataset. It uploads, under `downloads/{game}/{patch}/`:
 - every `X.json` and `X.min.json` pair from the extract, top level plus the `base_items`,
   `passive_skill_trees` and `stat_translations` folders (the extractor's report and images are
   left out);
-- `normalized/base_items.json` and `.min.json`, the records the API serves;
+- `normalized/base_items.json` and `.min.json`, the normalized records;
 - every file in the tree folders of `pob_tree/`, such as `pob_tree/0_5/`, as it is. These are
   Path of Building's `src/TreeData` files. Files at the root of `pob_tree/` are the exporter's
   own and are left out, and an extract without `pob_tree/` publishes without trees;
@@ -103,24 +103,3 @@ ggpk-explorer's output goes to `<work>/<game>/<patch>.log`. When it exits with a
 end of its output is printed. A game that fails does not stop the other one, but `update` exits
 with an error. The binary is `ggpk-explorer` on `PATH` unless `GGPK_EXPLORER` names another.
 `DAT_SCHEMA`, when set, is passed as `--schema`.
-
-## Database
-
-```
-exiledata db migrate [--baseline 0001_initial.sql]
-```
-
-Applies pending `migrations/*.sql` to `DATABASE_URL`, each in its own transaction. `--baseline`
-marks migrations up to that file as applied without running them, for a database set up by hand.
-
-## API keys
-
-```
-exiledata keys list
-exiledata keys create --client <name> [--rate-limit <n>]
-exiledata keys limit <key-id> <requests-per-minute>
-exiledata keys revoke <key-id>
-```
-
-These call the admin API with `ADMIN_TOKEN`, so the hashing secret stays on the server. They
-target `https://api.exiledata.dev` unless `EXILEDATA_API_URL` or `--api-url` names another API.

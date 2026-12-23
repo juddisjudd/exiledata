@@ -9,18 +9,18 @@ function readPackageJson(relativePath: string) {
   return JSON.parse(readFileSync(path.join(__dirname, "..", relativePath), "utf8"));
 }
 
+const APPS = new Set(["@exiledata/web", "@exiledata/docs", "@exiledata/data"]);
+
 describe("package boundaries", () => {
   it("packages/schema does not depend on ingestion or app packages", () => {
     const pkg = readPackageJson("packages/schema/package.json");
     const deps = Object.keys(pkg.dependencies ?? {});
-    expect(
-      deps.some((d: string) => d.includes("ingestion") || d.startsWith("@exiledata/api"))
-    ).toBe(false);
+    expect(deps.some((d) => d.includes("ingestion") || APPS.has(d))).toBe(false);
   });
 
   it("ingestion/common does not depend on apps", () => {
     const pkg = readPackageJson("ingestion/common/package.json");
     const deps = Object.keys(pkg.dependencies ?? {});
-    expect(deps.some((d: string) => d.startsWith("@exiledata/api"))).toBe(false);
+    expect(deps.some((d) => APPS.has(d))).toBe(false);
   });
 });

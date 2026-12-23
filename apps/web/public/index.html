@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ExileData · Path of Exile 1 &amp; 2 game data API</title>
+    <title>ExileData · Path of Exile 1 &amp; 2 game data</title>
     <meta
       name="description"
-      content="ExileData turns each Path of Exile 1 and 2 patch into a normalized, versioned dataset for tool developers. Query it through an HTTP API or download the JSON files."
+      content="Path of Exile 1 and 2 game data for tool developers. Every patch is exported from the game files to JSON, free to download without a key."
     />
     <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
@@ -21,7 +21,7 @@
     <meta property="og:title" content="ExileData" />
     <meta
       property="og:description"
-      content="Path of Exile 1 and 2 game data, one dataset per patch, through an HTTP API or as JSON downloads."
+      content="Path of Exile 1 and 2 game data as JSON files, exported from every patch."
     />
     <meta property="og:url" content="https://exiledata.dev/" />
     <meta property="og:image" content="https://docs.exiledata.dev/og/landing.png" />
@@ -66,8 +66,8 @@
         </a>
         <nav class="nav" aria-label="Site">
           <a class="text-link" href="https://docs.exiledata.dev/">Docs</a>
-          <a class="text-link wide-only" href="https://docs.exiledata.dev/api">API</a>
           <a class="text-link wide-only" href="https://docs.exiledata.dev/downloads">Downloads</a>
+          <a class="text-link wide-only" href="https://docs.exiledata.dev/changes">What changed</a>
           <a class="text-link wide-only" href="https://docs.exiledata.dev/changelog">Changelog</a>
           <div class="theme" role="group" aria-label="Color theme">
             <button
@@ -114,46 +114,43 @@
         <div class="label">Path of Exile 1 &amp; 2</div>
         <h1>Game data for Path of Exile tools.</h1>
         <p class="lede">
-          ExileData turns each game patch into a normalized, versioned dataset. Query it through an
-          HTTP API, or download the whole patch as JSON files. Your tool reads records instead of
-          parsing game files.
+          ExileData exports every game patch to JSON: mods, skills, items, passive trees and more.
+          Download one file or the whole patch. Your tool reads JSON instead of parsing game files.
         </p>
         <div class="row">
-          <a class="btn primary lg" href="https://docs.exiledata.dev/">Read the docs</a>
-          <a class="btn lg" href="https://docs.exiledata.dev/downloads">Download the files</a>
+          <a class="btn primary lg" href="https://docs.exiledata.dev/downloads"
+            >Download the files</a
+          >
+          <a class="btn lg" href="https://docs.exiledata.dev/">Read the docs</a>
         </div>
-        <p class="meta mono">Preview · API keys are issued by hand · Downloads need no key</p>
+        <p class="meta mono">Free · No key · No rate limit</p>
       </section>
 
-      <section class="shot" aria-label="Example request">
+      <section class="shot" aria-label="Example download">
         <div class="frame">
           <div class="frame-bar">
-            <span class="label">Request</span>
-            <span class="label mono">api.exiledata.dev</span>
+            <span class="label">Download</span>
+            <span class="label mono">data.exiledata.dev</span>
           </div>
           <pre
             class="cmd"
-          ><span class="p">$</span> curl -H <span class="s">"x-api-key: exd_…"</span> \
-    <span class="s">"https://api.exiledata.dev/v1/poe2/bases?itemClass=Amulet&amp;limit=1"</span></pre>
+          ><span class="p">$</span> curl -L <span class="s">"https://data.exiledata.dev/poe2/latest/mods.json"</span></pre>
           <pre><span class="p">{</span>
-  <span class="k">"data"</span><span class="p">: [{</span>
-    <span class="k">"id"</span><span class="p">:</span> <span class="s">"Metadata/Items/Amulets/FourAmulet1"</span><span class="p">,</span>
-    <span class="k">"name"</span><span class="p">:</span> <span class="s">"Crimson Amulet"</span><span class="p">,</span>
-    <span class="k">"itemClass"</span><span class="p">:</span> <span class="s">"Amulet"</span><span class="p">,</span>
-    <span class="k">"version"</span><span class="p">: {</span> <span class="k">"schemaVersion"</span><span class="p">:</span> <span class="s">"0.2.0"</span><span class="p">,</span> <span class="k">"game"</span><span class="p">:</span> <span class="s">"poe2"</span><span class="p">,</span> <span class="k">"gameVersion"</span><span class="p">:</span> <span class="s">"0.5.5.4"</span> <span class="p">},</span>
-    <span class="k">"ext"</span><span class="p">: {</span>
-      <span class="k">"drop_level"</span><span class="p">:</span> <span class="s">1</span><span class="p">,</span>
-      <span class="k">"implicit_text"</span><span class="p">: [</span><span class="s">"(2-4) Life Regeneration per second"</span><span class="p">],</span>
-      <span class="k">"tags"</span><span class="p">: [</span><span class="s">"amulet"</span><span class="p">,</span> <span class="s">"default"</span><span class="p">],</span>
-      <span class="p">…</span>
-    <span class="p">}</span>
-  <span class="p">}],</span>
-  <span class="k">"meta"</span><span class="p">: {</span> <span class="k">"game"</span><span class="p">:</span> <span class="s">"poe2"</span><span class="p">,</span> <span class="k">"gameVersion"</span><span class="p">:</span> <span class="s">"0.5.5.4"</span><span class="p">,</span> <span class="k">"total"</span><span class="p">:</span> <span class="s">25</span> <span class="p">}</span>
+  <span class="k">"Strength1"</span><span class="p">: {</span>
+    <span class="k">"name"</span><span class="p">:</span> <span class="s">"of the Brute"</span><span class="p">,</span>
+    <span class="k">"domain"</span><span class="p">:</span> <span class="s">"item"</span><span class="p">,</span>
+    <span class="k">"generation_type"</span><span class="p">:</span> <span class="s">"suffix"</span><span class="p">,</span>
+    <span class="k">"required_level"</span><span class="p">:</span> <span class="s">1</span><span class="p">,</span>
+    <span class="k">"stats"</span><span class="p">: [{</span> <span class="k">"id"</span><span class="p">:</span> <span class="s">"additional_strength"</span><span class="p">,</span> <span class="k">"max"</span><span class="p">:</span> <span class="s">8</span><span class="p">,</span> <span class="k">"min"</span><span class="p">:</span> <span class="s">5</span> <span class="p">}],</span>
+    <span class="k">"text"</span><span class="p">:</span> <span class="s">"+(5-8) to [Strength|Strength]"</span><span class="p">,</span>
+    <span class="p">…</span>
+  <span class="p">},</span>
+  <span class="p">…</span>
 <span class="p">}</span></pre>
         </div>
         <p class="cap">
-          A real response, shortened. <span class="mono">meta.gameVersion</span> names the patch
-          that answered, so you can pin to it.
+          A real file, shortened. Write a patch number in place of
+          <span class="mono">latest</span> to pin to it.
         </p>
       </section>
 
@@ -161,47 +158,42 @@
         <h2 class="label">What you get</h2>
         <div class="grid">
           <article>
-            <h3>One dataset per patch</h3>
+            <h3>Every data file</h3>
             <p>
-              Every game patch becomes its own dataset. Ask for one with
-              <code>?version=0.5.5.4</code> or take the latest, and each response names the patch it
-              came from.
+              Mods, skills, gems, base items, uniques, monsters, areas, stat text and the passive
+              trees, one JSON file per kind of data. Path of Building's tree data comes too.
             </p>
           </article>
           <article>
             <h3>Both games</h3>
             <p>
-              Path of Exile 1 and 2 are built from their own game files into separate datasets. They
-              share one schema, so the same code reads both.
+              Path of Exile 1 and 2 are exported from their own game files. The two newest patches
+              of each game are kept.
             </p>
           </article>
           <article>
             <h3>Built from the game files</h3>
+            <p>Data is extracted from the game client. Nothing is scraped from other sites.</p>
+          </article>
+          <article>
+            <h3>New patches within the hour</h3>
             <p>
-              Data is extracted from the game client ahead of time. Nothing is scraped from other
-              sites, and a request never waits on a third party.
+              The patch servers are checked every few minutes, and a new patch is usually published
+              within 30 minutes. Some wait for the community schema to catch up.
             </p>
           </article>
           <article>
-            <h3>Stable fields, raw fields</h3>
+            <h3>What each patch changed</h3>
             <p>
-              Fields ExileData guarantees sit at the top of each record. Everything else from the
-              game files stays in <code>ext</code> under its original name, so nothing is lost.
+              Every patch is compared with the one before it. See which records were added, removed
+              or changed, <a href="https://docs.exiledata.dev/changes">field by field</a>.
             </p>
           </article>
           <article>
-            <h3>Per-key rate limits</h3>
+            <h3>Endpoints for tools</h3>
             <p>
-              Each key has its own per-minute limit. Every response says how many requests are left,
-              and a 429 says how long to wait.
-            </p>
-          </article>
-          <article>
-            <h3>Available today</h3>
-            <p>
-              The API serves base items for both games, with items, mods, gems and skills next. The
-              downloads hold every data file of each patch, including mods, skills, uniques and the
-              passive trees.
+              Ask for <a href="https://docs.exiledata.dev/endpoints">the current patch</a> and the
+              files it changed, so your tool downloads only what it needs.
             </p>
           </article>
         </div>
@@ -216,26 +208,24 @@
               <svg class="mark" aria-hidden="true"><use href="#mark" /></svg>
               <span class="name">Exile<span class="thin">Data</span></span>
             </a>
-            <p>Normalized Path of Exile 1 &amp; 2 data for tool developers.</p>
+            <p>Path of Exile 1 &amp; 2 game data for tool developers.</p>
           </div>
           <div class="foot-cols">
             <nav class="foot-col" aria-label="Guides">
               <h2 class="label">Guides</h2>
               <ul>
                 <li><a href="https://docs.exiledata.dev/">Overview</a></li>
-                <li><a href="https://docs.exiledata.dev/authentication">Authentication</a></li>
-                <li><a href="https://docs.exiledata.dev/datasets">Datasets and versions</a></li>
-                <li><a href="https://docs.exiledata.dev/schema">Record format</a></li>
                 <li><a href="https://docs.exiledata.dev/downloads">Downloads</a></li>
+                <li><a href="https://docs.exiledata.dev/changes">What changed</a></li>
+                <li><a href="https://docs.exiledata.dev/file-map">File map</a></li>
               </ul>
             </nav>
             <nav class="foot-col" aria-label="Reference">
               <h2 class="label">Reference</h2>
               <ul>
-                <li><a href="https://docs.exiledata.dev/api">API reference</a></li>
-                <li><a href="https://docs.exiledata.dev/openapi.json">openapi.json</a></li>
+                <li><a href="https://docs.exiledata.dev/endpoints">Endpoints</a></li>
+                <li><a href="https://docs.exiledata.dev/datasets">Patches and versions</a></li>
                 <li><a href="https://docs.exiledata.dev/changelog">Changelog</a></li>
-                <li><a href="https://api.exiledata.dev/status">Service status</a></li>
               </ul>
             </nav>
           </div>

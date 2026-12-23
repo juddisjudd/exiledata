@@ -57,5 +57,5 @@ export const FOLDER_DESCRIPTIONS: Record<string, string> = {
 };
 
 export const NORMALIZED_DESCRIPTIONS: Record<string, string> = {
-  base_items: "Base items as ExileData records: the data GET /v1/{game}/bases serves."
+  base_items: "Base items in the documented record format."
 };

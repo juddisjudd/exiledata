@@ -164,3 +164,14 @@ section:last-child {
     grid-template-columns: 1fr;
   }
 }
+
+.features article a {
+  color: var(--fg-0);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+
+.features article a:hover {
+  text-decoration-color: currentColor;
+}
