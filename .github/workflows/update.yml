@@ -6,9 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: Rebuild and republish both games even if the patch has not changed
+        description: Rebuild and republish even if the patch has not changed
         type: boolean
         default: false
+      game:
+        description: Only update this game
+        type: choice
+        options: [both, poe1, poe2]
+        default: both
       schema:
         description: URL of a dat-schema schema.min.json to use instead of the latest release
         type: string
@@ -34,6 +39,7 @@ jobs:
       GGPK_EXPLORER_VERSION: v1.17.5
       DAT_SCHEMA: /tmp/schema.min.json
       DAT_SCHEMA_URL: ${{ inputs.schema || 'https://github.com/poe-tool-dev/dat-schema/releases/latest/download/schema.min.json' }}
+      GAMES: ${{ inputs.game != 'both' && inputs.game || '' }}
       FORCE: ${{ inputs.force && '--force' || '' }}
     steps:
       # GitHub disables schedules in public repos after 60 days without commits; enabling resets that clock.
@@ -59,7 +65,7 @@ jobs:
         run: pnpm --filter "@exiledata/cli..." build
 
       - id: check
-        run: pnpm exiledata update --check $FORCE
+        run: pnpm exiledata update --check $GAMES $FORCE
 
       - name: Install ggpk-explorer and the dat schema
         if: steps.check.outputs.stale != ''

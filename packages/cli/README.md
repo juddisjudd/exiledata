@@ -95,6 +95,9 @@ It then exports again and publishes only if nothing is left refused. After a pub
 patch's tables (`refit --save`) to `refit/<game>/<patch>/` for the next patch. Each game keeps its
 re-fitted layouts in `<work>/<game>/schema_overrides.json` (`GGPK_EXPLORER_OVERRIDES`).
 
+An export without any trade ids (`trade_stats`) is not published: ggpk-explorer succeeds without them
+when it cannot get them from the trade site.
+
 A game that cannot be published is written to `downloads/status.json`: `waiting` when tables
 did not re-fit, `failed` for anything else, with the patch, the newest published patch and the
 time it first failed. A later publish of that game clears it.

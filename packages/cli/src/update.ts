@@ -53,6 +53,16 @@ const run: Spawn = (command, args, env) =>
 
 const tail = (text: string, lines = 20) => text.trimEnd().split("\n").slice(-lines).join("\n");
 
+/** The exporter succeeds without trade ids when it cannot get them from the trade site. */
+async function requireTradeStats(extractDir: string, logFile: string) {
+  const file = path.join(extractDir, "stat_translations", "stat_descriptions.json");
+  const translations = await readFile(file, "utf8").catch(() => "");
+  if (translations.includes('"trade_stats"')) return;
+  const output = await readFile(logFile, "utf8");
+  const about = output.split("\n").filter((line) => /trade/i.test(line) && !line.startsWith("$ "));
+  throw new Error(["the export has no trade stats", ...about.slice(-10)].join("\n"));
+}
+
 const tablesKey = (game: Game, patch: string, file: string) =>
   `${TABLES_PREFIX}/${game}/${patch}/${file}`;
 
@@ -297,6 +307,7 @@ export async function update(options: UpdateOptions = {}): Promise<Game[]> {
 
       const exported = (await readFile(path.join(extractDir, "version.txt"), "utf8")).trim();
       if (exported !== patch) throw new Error(`asked for ${patch}, but the export is ${exported}`);
+      await requireTradeStats(extractDir, logFile);
 
       let dataset: Dataset | undefined;
       const ingested = (await datasets.list(game)).some((d) => d.gameVersion === patch);

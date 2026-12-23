@@ -116,6 +116,8 @@ interface FakeOptions {
   moved?: string[];
   /** Exit code of a refit that is not a --save. */
   refitCode?: number;
+  /** Leaves the trade ids out, as when the trade site does not answer. */
+  noTradeStats?: boolean;
   /** The overrides file each refit found, as it found it. */
   seen?: Array<string | undefined>;
 }
@@ -164,13 +166,19 @@ function fakeExplorer(calls: string[][], options: FakeOptions = {}): Spawn {
       await write(path.join(dir, "version.txt"), `${patch}\n`);
       await write(path.join(dir, "base_items.json"), JSON.stringify(BASE_ITEMS, null, 2));
       await write(path.join(dir, "base_items.min.json"), JSON.stringify(BASE_ITEMS));
+      const translation = { ids: ["x"], ...(options.noTradeStats ? {} : { trade_stats: [] }) };
+      await write(
+        path.join(dir, "stat_translations", "stat_descriptions.json"),
+        JSON.stringify([translation])
+      );
       await write(path.join(dir, "export_report.json"), report);
     } else {
       await write(path.join(out, "version.txt"), `${patch}\n`);
       await write(path.join(out, "export_report.json"), JSON.stringify({ tables: [] }));
       await write(path.join(out, "0_5", "tree.lua"), "return {}\n");
     }
-    return { code, stdout: `${args[0]} done\n`, stderr: code ? "left out mods" : "" };
+    const trade = options.noTradeStats ? "Trade stats: HTTP 403\n" : "";
+    return { code, stdout: `${trade}${args[0]} done\n`, stderr: code ? "left out mods" : "" };
   };
 }
 
@@ -497,6 +505,18 @@ describe("update", () => {
     );
     const normalized = await json("downloads/poe2/4.5.6.0/normalized/base_items.min.json");
     expect(normalized).toEqual(records);
+  });
+
+  it("publishes nothing when the export has no trade stats", async () => {
+    const before = (await store.get("downloads/index.json"))!.toString();
+    await expect(
+      run({ games: ["poe2"], spawn: fakeExplorer(calls, { noTradeStats: true }) })
+    ).rejects.toThrow(/Update failed for poe2/);
+
+    expect(lines.join("\n")).toMatch(/no trade stats\nTrade stats: HTTP 403/);
+    expect((await store.get("downloads/index.json"))!.toString()).toBe(before);
+    const status = JSON.parse((await store.get(STATUS_KEY))!.toString()) as DownloadStatus;
+    expect(status.games.poe2?.state).toBe("failed");
   });
 
   it("writes nothing to storage on a dry run", async () => {
